@@ -8,5 +8,6 @@ setup(
         # list of required packages
         "numpy",
         "pandas",
+        "ipykernel"
     ],
 )
