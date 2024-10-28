@@ -173,6 +173,7 @@ env.bak/
 venv.bak/
 ENV.bak/
 .conda
+!environment.yml
 
 # mkdocs
 /site
