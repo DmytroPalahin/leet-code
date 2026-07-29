@@ -5,19 +5,19 @@
 # You can return the answer in any order
 
 import unittest
-from typing import List
 
 
 class Solution:
-    def two_sum(self, nums: List[int], target: int) -> List[int]:
+    def two_sum(self, nums: list[int], target: int) -> list[int]:
         for i in range(len(nums) - 1):
             for j in range(i + 1, len(nums)):
                 if nums[i] + nums[j] == target:
                     return [i, j]
+        raise ValueError("No solution found")
 
 
 class TestSolution(unittest.TestCase):
-    def test_two_sum(self):
+    def test_two_sum(self) -> None:
         solution = Solution()
 
         # test cases
@@ -29,4 +29,7 @@ class TestSolution(unittest.TestCase):
 if __name__ == "__main__":
     unittest.main()
 
-# python 1-easy-two-sum.py
+
+"""
+uv run python src/leet_code/1-easy-two-sum.py
+"""

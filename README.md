@@ -52,6 +52,14 @@ To run a specific solution execute the Python script in the ⌨️ terminal. For
 python <problem-name.py>
 ```
 
+## 🏆 LeetCode Stats
+
+<!-- [![](https://leetcard.Dmytro-Palahin.cool/leetcode?site=cn)](https://leetcard.Dmytro-Palahin.cool/leetcode?site=cn)
+
+[![](https://leetcard.Dmytro-Palahin.cool/Dmytro-Palahincool?border=0&radius=20)](https://leetcard.Dmytro-Palahin.cool/Dmytro-Palahincool?border=0&radius=20) -->
+
+<!-- [![LeetCode Stats](https://leetcode-stats.vercel.app/api?username=Dmytro-Palahin&theme=dark)](https://leetcode.com/Dmytro-Palahin/) -->
+
 ---
 
 Happy coding! 💻🤗
