@@ -48,20 +48,36 @@ class Solution:
 
 
 class TestSolution(unittest.TestCase):
-    def test_min_eating_speed(self):
-        solution = Solution()
+    def setUp(self) -> None:
+        self.solution = Solution()
 
-        # test cases
-        self.assertEqual(solution.min_eating_speed([1, 4, 3, 2], 9), 2)
-        self.assertEqual(solution.min_eating_speed([25, 10, 23, 4], 4), 25)
-        self.assertEqual(solution.min_eating_speed([3, 6, 7, 11], 8), 4)
-        self.assertEqual(solution.min_eating_speed([30, 11, 23, 4, 20], 5), 30)
-        self.assertEqual(solution.min_eating_speed([30, 11, 23, 4, 20], 6), 23)
-        self.assertEqual(solution.min_eating_speed([1, 1, 1, 999999999], 10), 142857143)
+    def test_min_eating_speed(self) -> None:
+        cases = [
+            # (piles, h, expected)
+            ([3, 6, 7, 11], 8, 4),  # LeetCode example 1
+            ([30, 11, 23, 4, 20], 5, 30),  # LeetCode example 2: one hour per pile
+            ([30, 11, 23, 4, 20], 6, 23),  # LeetCode example 3: one spare hour
+            ([1, 4, 3, 2], 9, 2),  # speed 1 needs ten hours
+            ([25, 10, 23, 4], 4, 25),  # one hour per pile: the largest pile
+            ([10, 10, 10], 3, 10),  # equal piles, one hour each
+            ([10, 10, 10], 1000, 1),  # more hours than bananas
+            ([1, 1, 1], 3, 1),  # the lowest possible speed
+            ([5], 5, 1),  # a single pile, one banana per hour
+            ([5], 2, 3),  # a single pile, rounded up
+            ([5], 1, 5),  # a single pile, one hour
+            ([2, 2], 3, 2),  # the spare hour is not enough to slow down
+            ([1, 1, 1, 999999999], 10, 142857143),  # a huge pile
+            ([312884470], 312884469, 2),  # one hour short of speed 1
+            ([1000000000], 2, 500000000),  # the largest pile allowed
+        ]
+        for piles, h, expected in cases:
+            with self.subTest(piles=piles, h=h):
+                self.assertEqual(self.solution.min_eating_speed(piles, h), expected)
 
 
 if __name__ == "__main__":
     unittest.main()
+
 
 """
 uv run python src/leet_code/binary_search/875-medium-koko-eating-bananas.py
