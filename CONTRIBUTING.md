@@ -289,3 +289,25 @@ To make a release:
 | CI or `uv sync --locked` says the lock file needs to be updated | `pyproject.toml` changed without `uv.lock`. Run `uv lock` and commit both files. |
 | `ruff check` reports `F401 imported but unused` and does not fix it | By design, see [Automation](#-automation). Delete the import by hand. |
 | The editor shows Ruff warnings that `make lint` does not | The editor is using its own Ruff settings instead of `pyproject.toml`. The terminal, the hooks and CI are the reference. |
+| `uv` warns `Failed to uninstall package ... due to missing RECORD file` | Files inside `.venv` were changed or copied by something other than uv, so old package versions are left behind. [Rebuild the environment](#rebuilding-the-environment). |
+| `ModuleNotFoundError` for `leet_code` or for an installed package | The environment is out of date or damaged. Run `uv sync`; if that does not help, [rebuild the environment](#rebuilding-the-environment). |
+
+### Rebuilding the environment
+
+`.venv/` holds nothing of yours: uv recreates it from `uv.lock`, with exactly the same versions. When it misbehaves, delete it and create it again, from the repository folder:
+
+```bash
+rm -rf .venv   # 1. delete the environment
+uv sync        # 2. create it again from uv.lock (or: make install)
+```
+
+The environment does not have to live in the repository. To keep it in any other folder, create it there and leave a link named `.venv` in the repository; uv, the git hooks and every `make` target follow the link:
+
+```bash
+rm -rf .venv                     # 1. delete the environment in the repository
+uv venv ~/.venvs/leet-code       # 2. create a new one in the folder you want
+ln -s ~/.venvs/leet-code .venv   # 3. leave a link to it in the repository
+uv sync                          # 4. install the dependencies into it
+```
+
+If the editor loses the interpreter after a rebuild, select `.venv/bin/python` again.
