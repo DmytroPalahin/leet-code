@@ -2,11 +2,10 @@
 # all combinations of well-formed parentheses
 
 import unittest
-from typing import List
 
 
 class Solution:
-    def generate_parenthesis(self, n: int) -> List[str]:
+    def generate_parenthesis(self, n: int) -> list[str]:
         # can add open parenthese if open < n
         # can add close parenthese if close < open
         # valid if open == close  == n
