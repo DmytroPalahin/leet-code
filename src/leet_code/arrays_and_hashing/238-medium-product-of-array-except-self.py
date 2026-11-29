@@ -39,18 +39,31 @@ class Solution:
 
 
 class TestSolution(unittest.TestCase):
-    def test_top_k_frequent(self):
-        solution = Solution()
+    def setUp(self) -> None:
+        self.solution = Solution()
 
-        # test cases
-        self.assertEqual(solution.product_except_self([1, 2, 3, 4]), [24, 12, 8, 6])
-        self.assertEqual(
-            solution.product_except_self([-1, 1, 0, -3, 3]), [0, 0, 9, 0, 0]
-        )
+    def test_product_except_self(self) -> None:
+        cases = [
+            # (nums, expected)
+            ([1, 2, 3, 4], [24, 12, 8, 6]),  # LeetCode example 1
+            ([-1, 1, 0, -3, 3], [0, 0, 9, 0, 0]),  # LeetCode example 2: one zero
+            ([2, 3], [3, 2]),  # two numbers: each gets the other
+            ([1, 1, 1, 1], [1, 1, 1, 1]),  # only ones
+            ([-1, -2, -3], [6, 3, 2]),  # only negative numbers
+            ([2, -3, 4], [-12, 8, -6]),  # mixed signs
+            ([0, 4, 5], [20, 0, 0]),  # zero at the start
+            ([4, 5, 0], [0, 0, 20]),  # zero at the end
+            ([0, 0, 2], [0, 0, 0]),  # two zeros: every product is zero
+        ]
+        for nums, expected in cases:
+            with self.subTest(nums=nums):
+                self.assertEqual(self.solution.product_except_self(nums), expected)
 
 
 if __name__ == "__main__":
     unittest.main()
 
 
-# python 238-medium-product-of-array-except-self.py
+"""
+uv run python src/leet_code/arrays_and_hashing/238-medium-product-of-array-except-self.py
+"""
