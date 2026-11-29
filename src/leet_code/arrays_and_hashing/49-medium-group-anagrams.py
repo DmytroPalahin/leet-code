@@ -18,22 +18,43 @@ class Solution:
 
 
 class TestSolution(unittest.TestCase):
-    def test_group_anagrams(self):
-        solution = Solution()
+    def setUp(self) -> None:
+        self.solution = Solution()
 
-        # test cases
-        self.assertEqual(
-            solution.group_anagrams(["eat", "tea", "tan", "ate", "nat", "bat"]),
-            [["eat", "tea", "ate"], ["tan", "nat"], ["bat"]],
-        )
-        self.assertEqual(solution.group_anagrams([""]), [[""]])
-        self.assertEqual(solution.group_anagrams(["a"]), [["a"]])
-        self.assertEqual(
-            solution.group_anagrams(["act", "tac", "cat"]), [["act", "tac", "cat"]]
-        )
+    def test_group_anagrams(self) -> None:
+        cases = [
+            # (strs, expected)
+            (
+                ["eat", "tea", "tan", "ate", "nat", "bat"],
+                [["eat", "tea", "ate"], ["tan", "nat"], ["bat"]],
+            ),  # LeetCode example 1
+            ([""], [[""]]),  # LeetCode example 2: an empty string
+            (["a"], [["a"]]),  # LeetCode example 3: a single letter
+            (["act", "tac", "cat"], [["act", "tac", "cat"]]),  # one group
+            (["abc", "def", "ghi"], [["abc"], ["def"], ["ghi"]]),  # no anagrams
+            (["", ""], [["", ""]]),  # two empty strings
+            (["ab", "ba", "ab"], [["ab", "ba", "ab"]]),  # the same word twice
+            (
+                ["aab", "aba", "abb", "bab"],
+                [["aab", "aba"], ["abb", "bab"]],
+            ),  # same letters, different counts
+            (["a", "ab", "ba", "b"], [["a"], ["ab", "ba"], ["b"]]),  # different lengths
+        ]
+        for strs, expected in cases:
+            with self.subTest(strs=strs):
+                # the problem accepts the groups, and the words inside a group,
+                # in any order
+                result = self.solution.group_anagrams(strs)
+                self.assertCountEqual(
+                    [sorted(group) for group in result],
+                    [sorted(group) for group in expected],
+                )
 
 
 if __name__ == "__main__":
     unittest.main()
 
-# python 49-medium-group-anagrams.py
+
+"""
+uv run python src/leet_code/arrays_and_hashing/49-medium-group-anagrams.py
+"""
