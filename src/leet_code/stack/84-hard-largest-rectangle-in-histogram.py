@@ -3,11 +3,10 @@
 # in the histogram
 
 import unittest
-from typing import List
 
 
 class Solution:
-    def largest_rectangle_area(self, heights: List[int]) -> int:
+    def largest_rectangle_area(self, heights: list[int]) -> int:
         max_area = 0
         # monotonic stack
         stack = []  # pair -> (index, height)
@@ -17,7 +16,7 @@ class Solution:
                 index_pop, height_pop = stack.pop()
                 max_area = max(max_area, height_pop * (i - index_pop))
                 start_index = index_pop
-            stack.append((start_index, heights[i]))
+            stack.append((start_index, height))
 
         for i, height in stack:
             max_area = max(max_area, height * (len(heights) - i))
