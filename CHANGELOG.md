@@ -4,9 +4,12 @@ Notable changes to the repository itself: layout, tooling and conventions.
 Solved problems are tracked in [TRACKER.md](./TRACKER.md), not here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-The project is not released as a package, so entries are grouped by date instead of version.
+Releases are tagged `vX.Y.Z` on GitHub; the project is not published as a package.
+Changes made before the first release are grouped by date.
 
 ## [Unreleased]
+
+## [0.1.0] - 2026-11-29
 
 ### Added
 
@@ -14,7 +17,7 @@ The project is not released as a package, so entries are grouped by date instead
 - Dependabot configuration: weekly grouped updates for the Python packages, the GitHub Actions and the pre-commit hooks.
 - pre-commit hooks: file checks (whitespace, end of file, merge conflicts, file-name case, TOML, YAML, large files, debug statements, private keys), validation of the workflow and Dependabot files, Ruff and the uv lock-file check.
 - `Makefile` with the targets `install`, `update`, `format`, `fix`, `lint`, `hooks`, `test`, `cov`, `run`, `check` and `clean`.
-- `CONTRIBUTING.md`: a step-by-step start with `make` and with `uv` only, the command reference, the naming conventions, the solution template, the testing guidelines and a troubleshooting table.
+- `CONTRIBUTING.md`: a step-by-step start with `make` and with `uv` only, the command reference, the naming conventions, the solution template, the testing guidelines, a troubleshooting table and the release steps.
 - `CHANGELOG.md` and the MIT `LICENSE`.
 - `.gitattributes` from my default template: LF line endings, explicit text and binary file types, diff headers per language, lock files marked as generated.
 - `flake8-print`, `flake8-bandit`, `flake8-type-checking` and `flake8-unused-arguments` rule sets in the Ruff configuration.
@@ -60,3 +63,6 @@ The project is not released as a package, so entries are grouped by date instead
 
 - Initial repository with the solutions written so far, the roadmap screenshots and the tracker.
 - conda environment and `setup.py`.
+
+[Unreleased]: https://github.com/DmytroPalahin/leet-code/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/DmytroPalahin/leet-code/releases/tag/v0.1.0
