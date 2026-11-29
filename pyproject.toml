@@ -28,16 +28,38 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+
+# -----------------------------------------------------------------------------
+# ruff general configuration
+# -----------------------------------------------------------------------------
 [tool.ruff]
 target-version = "py312"
 line-length = 88
+
+# apply safe automatic fixes when running `ruff check`
+# CI and `make lint` pass `--no-fix` so that they only report
 fix = true
+
+# do not apply potentially unsafe fixes automatically
 unsafe-fixes = false
+
+# display information about applied fixes
 show-fixes = true
+
+# respect exclusions defined in .gitignore
 respect-gitignore = true
+
+# exclude a path even when it is passed directly to ruff
 force-exclude = true
+
+# detailed terminal output
 output-format = "full"
-src = ["src", "tests"]
+
+# tell ruff where the project's python modules are located; the same list as
+# the ruff settings of the editor, so both sort the imports the same way
+src = ["scripts", "src", "tests"]
+
+# additional paths excluded from linting and formatting
 extend-exclude = [
     ".conda",
     ".venv",
@@ -52,53 +74,163 @@ extend-exclude = [
     "*.egg-info",
 ]
 
+
+# -----------------------------------------------------------------------------
+# ruff formatter
+# -----------------------------------------------------------------------------
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
 line-ending = "auto"
+
+# format python examples contained inside docstrings
 docstring-code-format = true
 docstring-code-line-length = 88
 
+
+# -----------------------------------------------------------------------------
+# ruff linter
+# -----------------------------------------------------------------------------
 [tool.ruff.lint]
 select = [
-    "F",
-    "E",
-    "W",
-    "I",
-    "UP",
-    "PL",
-    "B",
-    "SIM",
-    "C90",
-    "C4",
-    "PERF",
-    "RUF",
+    "F",      # pyflakes: undefined names, unused imports, syntax errors
+    "E",      # pycodestyle errors
+    "W",      # pycodestyle warnings
+    "I",      # isort: import sorting
+    "UP",     # pyupgrade: modern python syntax
+    "PL",     # pylint rules
+    "T20",    # flake8-print
+    "S",      # flake8-bandit: common security issues
+    "TC",     # flake8-type-checking
+    "RUF",    # ruff-specific rules
+    "B",      # flake8-bugbear
+    "SIM",    # flake8-simplify
+    "C90",    # mccabe complexity
+    "C4",     # flake8-comprehensions
+    "PERF",   # perflint performance rules
+    "ARG",    # flake8-unused-arguments
 ]
+
 ignore = [
-    "E501",
-    "PLR2004",
+    # project-specific ignores retained from your configuration
+    "PLR0913",  # too many function arguments
+    "F821",     # undefined name, useful to ignore in some notebook workflows
+    "E101",     # mixed spaces and tabs
+    "E203",     # whitespace before punctuation
+    "E204",     # whitespace after decorator
+    "E401",     # multiple imports on one line
+    "E501",     # line too long
+    "E701",     # multiple statements on one line
+    "PLE1206",  # logging call has too few arguments
+    "PLE1300",  # invalid format string in logging call
+    # rules that can conflict with ruff formatter
+    "W191",     # tab indentation
+    "E111",     # indentation not a multiple of four
+    "E114",     # comment indentation not a multiple of four
+    "E115",     # expected indented block comment
+    "E116",     # unexpected indentation comment
+    "E117",     # over-indented code
+    "D203",     # blank line required before class docstring
+    "D206",     # docstring tab indentation
+    "D300",     # triple single quotes
+    "Q000",     # bad quotes in inline string
+    "Q001",     # bad quotes in multiline string
+    "Q002",     # bad quotes in docstring
+    "Q003",     # avoidable escaped quote
+    "Q004",     # unnecessary escaped quote
+    "COM812",   # missing trailing comma
+    "COM819",   # prohibited trailing comma
+    "ISC002",   # multiline implicit string concatenation
 ]
+
+# allow ruff to fix every selected rule unless explicitly disabled below
 fixable = ["ALL"]
+
+# do not automatically remove unused imports
+# this is useful in __init__.py files, notebooks, and files under development
 unfixable = ["F401"]
 
+
+# -----------------------------------------------------------------------------
+# ruff mccabe complexity
+# -----------------------------------------------------------------------------
 [tool.ruff.lint.mccabe]
 max-complexity = 18
 
+
+# -----------------------------------------------------------------------------
+# ruff pylint settings
+# -----------------------------------------------------------------------------
 [tool.ruff.lint.pylint]
 max-args = 20
 max-branches = 15
 max-returns = 8
 max-statements = 60
 
+
+# -----------------------------------------------------------------------------
+# ruff import sorting
+# -----------------------------------------------------------------------------
 [tool.ruff.lint.isort]
 combine-as-imports = true
 force-sort-within-sections = true
 known-first-party = ["leet_code"]
+section-order = [
+    "future",
+    "standard-library",
+    "third-party",
+    "first-party",
+    "local-folder",
+]
 
+
+# -----------------------------------------------------------------------------
+# ruff per-file ignores
+# -----------------------------------------------------------------------------
 [tool.ruff.lint.per-file-ignores]
-"tests/**/*.py" = ["S101", "PLR2004"]
-"*.ipynb" = ["T201", "S101", "F821", "E402", "PLR2004"]
-"src/**/__init__.py" = ["F401"]
+# every solution file carries its own tests, so the ignores that the template
+# applies to `tests/` apply to the solution files here
+"src/leet_code/**/*.py" = [
+    "T201",     # print is acceptable while working on a solution
+    "S101",     # assert is expected in tests
+    "S108",     # temporary paths are acceptable in tests
+    "PLR2004",  # magic values are normal in puzzles and assertions
+    "PLR0913",  # some problems define functions with many arguments
+    "ARG001",   # a signature given by the problem may leave arguments unused
+]
+
+"docs/**/*.py" = [
+    "T201",
+    "S101",
+    "S108",
+    "PLR2004",
+    "PLR0913",
+]
+
+"notebooks/**/*.py" = [
+    "T201",     # print is normal in notebooks
+    "S101",     # assert can be useful during exploration
+    "F821",     # notebook variables can be created in earlier cells
+    "E402",     # imports do not always appear in the first cell
+    "PLR2004",  # exploratory code frequently uses literal values
+]
+
+"*.ipynb" = [
+    "T201",
+    "S101",
+    "F821",
+    "E402",
+    "PLR2004",
+]
+
+"src/**/__init__.py" = [
+    "F401",     # re-exported imports are allowed
+]
+
+"setup.py" = [
+    "T201",
+]
+
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
