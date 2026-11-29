@@ -1,0 +1,62 @@
+# 📓 Changelog
+
+Notable changes to the repository itself: layout, tooling and conventions.
+Solved problems are tracked in [TRACKER.md](./TRACKER.md), not here.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+The project is not released as a package, so entries are grouped by date instead of version.
+
+## [Unreleased]
+
+### Added
+
+- GitHub Actions workflow with two jobs: **Lint** (Ruff format check, Ruff linter, every pre-commit hook) and **Test** (pytest, with the coverage table in the run summary). It runs on every push to `main` and on every pull request.
+- Dependabot configuration: weekly grouped updates for the Python packages, the GitHub Actions and the pre-commit hooks.
+- pre-commit hooks: file checks (whitespace, end of file, merge conflicts, file-name case, TOML, YAML, large files, debug statements, private keys), validation of the workflow and Dependabot files, Ruff and the uv lock-file check.
+- `Makefile` with the targets `install`, `update`, `format`, `fix`, `lint`, `hooks`, `test`, `cov`, `run`, `check` and `clean`.
+- `CONTRIBUTING.md`: a step-by-step start with `make` and with `uv` only, the command reference, the naming conventions, the solution template, the testing guidelines and a troubleshooting table.
+- `CHANGELOG.md` and the MIT `LICENSE`.
+- `.gitattributes` from my default template: LF line endings, explicit text and binary file types, diff headers per language, lock files marked as generated.
+- `flake8-print`, `flake8-bandit`, `flake8-type-checking` and `flake8-unused-arguments` rule sets in the Ruff configuration.
+- pre-commit, ipykernel and Jupyter in the `dev` dependency group.
+- Tests for Min Stack and for Encode and Decode Strings, which had none.
+
+### Changed
+
+- `uv run pytest` now collects the tests that live inside each solution file. It used to point at an empty `tests/` directory and ran nothing.
+- Tests of every solution rewritten as a table of cases with one `subTest` per case, with edge cases added: they now reach every line and branch of the solutions. Answers the problem accepts in any order are compared without regard to order.
+- `pyproject.toml` aligned with my uv project template and adapted to this repository: the ignores the template applies to `tests/` apply to the solution files.
+- Ruff and uv run from the project environment in the hooks, so commits, `make` and CI use the one version pinned in `uv.lock`.
+- The actions in the workflow are pinned to a full commit hash, and CI runs uv in locked mode.
+- `README.md` rewritten for uv, with badges, the command table and the tooling overview.
+- `TRACKER.md` turned into tables with links to the problems and to the solutions.
+- Three solution files renamed to follow `<id>-<difficulty>-<title>.py`: 22, 128 and 150.
+
+### Fixed
+
+- Tracker listed Evaluate Reverse Polish Notation as problem 155 instead of 150.
+- `.gitignore` no longer ignores `.github/`, which kept workflows out of the repository.
+
+## 2026-07-29
+
+### Added
+
+- uv project: `pyproject.toml`, `uv.lock` and `.python-version` (Python 3.12).
+- Ruff, pytest and coverage configuration.
+- `notebooks/` for scratch experiments.
+
+### Changed
+
+- Solutions moved from the repository root into `src/leet_code/<topic>/`.
+- Roadmap screenshots renamed after their topics.
+
+### Removed
+
+- conda `environment.yml` and `setup.py`.
+
+## 2024-10-28
+
+### Added
+
+- Initial repository with the solutions written so far, the roadmap screenshots and the tracker.
+- conda environment and `setup.py`.
