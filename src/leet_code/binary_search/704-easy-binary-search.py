@@ -4,11 +4,10 @@
 # You must write an algorithm with O(log n) runtime complexity
 
 import unittest
-from typing import List
 
 
 class Solution:
-    def search(self, nums: List[int], target: int) -> int:
+    def search(self, nums: list[int], target: int) -> int:
         low, high = 0, len(nums) - 1
         while low <= high:
             mid = (low + high) // 2
