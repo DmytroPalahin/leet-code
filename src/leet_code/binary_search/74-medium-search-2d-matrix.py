@@ -5,11 +5,10 @@
 # You must write a solution in O(log(m * n)) time complexity
 
 import unittest
-from typing import List
 
 
 class Solution:
-    def search_matrix(self, matrix: List[List[int]], target: int) -> bool:
+    def search_matrix(self, matrix: list[list[int]], target: int) -> bool:
         m = len(matrix)  # rows
         n = len(matrix[0])  # columns
         low, high = 0, m * n - 1
