@@ -4,21 +4,20 @@
 # Notice that the solution set must not contain duplicate triplets
 
 import unittest
-from typing import List
 
 
 class Solution:
-    def three_sum(self, nums: List[int]) -> List[List[int]]:
-        sorted_nums = sorted(nums)
-        res = []
+    def three_sum(self, nums: list[int]) -> list[list[int]]:
+        sorted_nums: list[int] = sorted(nums)
+        res: list[list[int]] = []
         for i in range(len(sorted_nums) - 2):
             # to avoid triplets with duplicates and permutations
             if i > 0 and sorted_nums[i] == sorted_nums[i - 1]:
                 continue
-            left = i + 1
-            right = len(sorted_nums) - 1
+            left: int = i + 1
+            right: int = len(sorted_nums) - 1
             while left < right:
-                cur_sum = sorted_nums[i] + sorted_nums[left] + sorted_nums[right]
+                cur_sum: int = sorted_nums[i] + sorted_nums[left] + sorted_nums[right]
                 if cur_sum > 0:
                     right -= 1
                 elif cur_sum < 0:
