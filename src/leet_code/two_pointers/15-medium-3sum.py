@@ -31,23 +31,38 @@ class Solution:
 
 
 class TestSolution(unittest.TestCase):
-    def test_three_sum(self):
-        solution = Solution()
+    def setUp(self) -> None:
+        self.solution = Solution()
 
-        # test cases
-        self.assertCountEqual(
-            solution.three_sum([-1, 0, 1, 2, -1, -4]), [[-1, -1, 2], [-1, 0, 1]]
-        )
-        self.assertCountEqual(solution.three_sum([0, 1, 1]), [])
-        self.assertCountEqual(solution.three_sum([0, 0, 0]), [[0, 0, 0]])
-        self.assertCountEqual(solution.three_sum([0, 0, 0, 0, 1]), [[0, 0, 0]])
-        self.assertCountEqual(solution.three_sum([1, -1, -1, 0]), [[-1, 0, 1]])
-        self.assertCountEqual(
-            solution.three_sum([-2, 0, 1, 1, 2]), [[-2, 0, 2], [-2, 1, 1]]
-        )
+    def test_three_sum(self) -> None:
+        cases = [
+            # (nums, expected), every expected triplet is written in ascending order
+            ([-1, 0, 1, 2, -1, -4], [[-1, -1, 2], [-1, 0, 1]]),  # LeetCode example 1
+            ([0, 1, 1], []),  # LeetCode example 2: no triplet
+            ([0, 0, 0], [[0, 0, 0]]),  # LeetCode example 3: only zeros
+            ([], []),  # empty list
+            ([1, -1], []),  # fewer than three numbers
+            ([1, 2, 3], []),  # only positive numbers
+            ([-1, -2, -3], []),  # only negative numbers
+            ([0, 0, 0, 0, 1], [[0, 0, 0]]),  # the same triplet is reported once
+            ([1, -1, -1, 0], [[-1, 0, 1]]),  # a duplicate of the first number
+            ([-2, 0, 1, 1, 2], [[-2, 0, 2], [-2, 1, 1]]),  # two triplets, one start
+            ([-2, -2, 4, 4], [[-2, -2, 4]]),  # duplicates on both sides
+            ([-1, -1, -1, 2, 2], [[-1, -1, 2]]),  # three equal starts
+            ([3, 0, -2, -1, 1, 2], [[-2, -1, 3], [-2, 0, 2], [-1, 0, 1]]),  # unsorted
+        ]
+        for nums, expected in cases:
+            with self.subTest(nums=nums):
+                # the problem accepts the triplets, and the numbers inside
+                # a triplet, in any order
+                result = self.solution.three_sum(nums)
+                self.assertCountEqual([sorted(triplet) for triplet in result], expected)
 
 
 if __name__ == "__main__":
     unittest.main()
 
-# python 15-medium-3sum.py
+
+"""
+uv run python src/leet_code/two_pointers/15-medium-3sum.py
+"""
