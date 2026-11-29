@@ -11,19 +11,32 @@ class Solution:
 
 
 class TestSolution(unittest.TestCase):
-    def test_contains_duplicate(self):
-        solution = Solution()
+    def setUp(self) -> None:
+        self.solution = Solution()
 
-        # test cases
-        self.assertTrue(solution.contains_duplicate([1, 2, 3, 1]))
-        self.assertTrue(solution.contains_duplicate([1, 2, 3, 3]))
-        self.assertFalse(solution.contains_duplicate([1, 2, 3, 4]))
-        self.assertTrue(solution.contains_duplicate([1, 1, 1, 3, 3, 4, 3, 2, 4, 2]))
-        self.assertFalse(solution.contains_duplicate([]))
-        self.assertFalse(solution.contains_duplicate([1]))
+    def test_contains_duplicate(self) -> None:
+        cases = [
+            # (nums, expected)
+            ([1, 2, 3, 1], True),  # LeetCode example 1: first and last
+            ([1, 2, 3, 4], False),  # LeetCode example 2
+            ([1, 1, 1, 3, 3, 4, 3, 2, 4, 2], True),  # LeetCode example 3
+            ([1, 2, 3, 3], True),  # neighbours at the end
+            ([2, 2], True),  # only the duplicate
+            ([], False),  # empty list
+            ([1], False),  # a single number
+            ([-1, 1], False),  # same digits, different sign
+            ([-7, 0, 3, -7], True),  # a negative duplicate
+            ([0, 0], True),  # zero twice
+        ]
+        for nums, expected in cases:
+            with self.subTest(nums=nums):
+                self.assertEqual(self.solution.contains_duplicate(nums), expected)
 
 
 if __name__ == "__main__":
     unittest.main()
 
-# python 217-easy-contains-duplicate.py
+
+"""
+uv run python src/leet_code/arrays_and_hashing/217-easy-contains-duplicate.py
+"""
