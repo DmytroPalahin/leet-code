@@ -24,15 +24,33 @@ class Solution:
 
 
 class TestSolution(unittest.TestCase):
-    def test_max_area(self):
-        solution = Solution()
+    def setUp(self) -> None:
+        self.solution = Solution()
 
-        # test cases
-        self.assertEqual(solution.max_area([1, 8, 6, 2, 5, 4, 8, 3, 7]), 49)
-        self.assertEqual(solution.max_area([1, 1]), 1)
+    def test_max_area(self) -> None:
+        cases = [
+            # (height, expected)
+            ([1, 8, 6, 2, 5, 4, 8, 3, 7], 49),  # LeetCode example 1: 8 and 7, width 7
+            ([1, 1], 1),  # LeetCode example 2: two lines
+            ([0, 0], 0),  # no height at all
+            ([0, 5], 0),  # one of two lines has no height
+            ([3, 3, 3, 3], 9),  # equal lines: the widest container
+            ([1, 2, 3, 4, 5], 6),  # increasing
+            ([5, 4, 3, 2, 1], 6),  # decreasing
+            ([4, 3, 2, 1, 4], 16),  # the two outer lines
+            ([1, 2, 1], 2),  # the outer lines, limited by the lower one
+            ([1, 1000, 1000, 1], 1000),  # two tall neighbours beat the wide pair
+            ([2, 3, 4, 5, 18, 17, 6], 17),  # the answer is inside, not at the ends
+        ]
+        for height, expected in cases:
+            with self.subTest(height=height):
+                self.assertEqual(self.solution.max_area(height), expected)
 
 
 if __name__ == "__main__":
     unittest.main()
 
-# python 11-medium-container-with-most-water.py
+
+"""
+uv run python src/leet_code/two_pointers/11-medium-container-with-most-water.py
+"""
