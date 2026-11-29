@@ -36,20 +36,36 @@ class Solution:
 
 
 class TestSolution(unittest.TestCase):
-    def test_is_valid(self):
-        solution = Solution()
+    def setUp(self) -> None:
+        self.solution = Solution()
 
-        # test cases
-        self.assertTrue(solution.is_valid("()"))
-        self.assertTrue(solution.is_valid("()[]{}"))
-        self.assertFalse(solution.is_valid("(]"))
-        self.assertFalse(solution.is_valid("(("))
-        self.assertFalse(solution.is_valid("]"))
-        self.assertFalse(solution.is_valid(")["))
-        self.assertTrue(solution.is_valid("([])"))
+    def test_is_valid(self) -> None:
+        cases = [
+            # (s, expected)
+            ("()", True),  # LeetCode example 1
+            ("()[]{}", True),  # LeetCode example 2
+            ("(]", False),  # LeetCode example 3
+            ("([])", True),  # LeetCode example 4
+            ("([)]", False),  # LeetCode example 5: closed in the wrong order
+            ("{[()()]}", True),  # deep nesting
+            ("", True),  # empty string (outside the LeetCode constraints)
+            ("]", False),  # odd length
+            ("(((", False),  # odd length, only opening brackets
+            ("((", False),  # never closed
+            (")[", False),  # closing bracket before any opening one
+            ("))((", False),  # closing brackets first, even length
+            ("[}", False),  # closed by a bracket of another type
+            ("{)", False),  # closed by a bracket of another type
+        ]
+        for s, expected in cases:
+            with self.subTest(s=s):
+                self.assertEqual(self.solution.is_valid(s), expected)
 
 
 if __name__ == "__main__":
     unittest.main()
 
-# python 20-easy-valid-parentheses.py
+
+"""
+uv run python src/leet_code/stack/20-easy-valid-parentheses.py
+"""
