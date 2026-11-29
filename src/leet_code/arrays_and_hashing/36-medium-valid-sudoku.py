@@ -45,73 +45,75 @@ class Solution:
 
 
 class TestSolution(unittest.TestCase):
-    def test_top_k_frequent(self):
-        solution = Solution()
+    # a board is written as nine strings, one per row; "." is an empty cell
+    EMPTY = (".........",) * 9
+    # the board of LeetCode example 1
+    VALID = (
+        "53..7....",
+        "6..195...",
+        ".98....6.",
+        "8...6...3",
+        "4..8.3..1",
+        "7...2...6",
+        ".6....28.",
+        "...419..5",
+        "....8..79",
+    )
 
-        # test cases
-        self.assertTrue(
-            solution.is_valid_sudoku(
-                [
-                    ["5", "3", ".", ".", "7", ".", ".", ".", "."],
-                    ["6", ".", ".", "1", "9", "5", ".", ".", "."],
-                    [".", "9", "8", ".", ".", ".", ".", "6", "."],
-                    ["8", ".", ".", ".", "6", ".", ".", ".", "3"],
-                    ["4", ".", ".", "8", ".", "3", ".", ".", "1"],
-                    ["7", ".", ".", ".", "2", ".", ".", ".", "6"],
-                    [".", "6", ".", ".", ".", ".", "2", "8", "."],
-                    [".", ".", ".", "4", "1", "9", ".", ".", "5"],
-                    [".", ".", ".", ".", "8", ".", ".", "7", "9"],
-                ]
-            )
-        )
-        self.assertFalse(
-            solution.is_valid_sudoku(
-                [
-                    ["8", "3", ".", ".", "7", ".", ".", ".", "."],
-                    ["6", ".", ".", "1", "9", "5", ".", ".", "."],
-                    [".", "9", "8", ".", ".", ".", ".", "6", "."],
-                    ["8", ".", ".", ".", "6", ".", ".", ".", "3"],
-                    ["4", ".", ".", "8", ".", "3", ".", ".", "1"],
-                    ["7", ".", ".", ".", "2", ".", ".", ".", "6"],
-                    [".", "6", ".", ".", ".", ".", "2", "8", "."],
-                    [".", ".", ".", "4", "1", "9", ".", ".", "5"],
-                    [".", ".", ".", ".", "8", ".", ".", "7", "9"],
-                ]
-            )
-        )
-        self.assertFalse(
-            solution.is_valid_sudoku(
-                [
-                    ["5", "3", ".", ".", "7", ".", ".", ".", "."],
-                    ["6", "5", ".", "1", "9", "8", ".", ".", "."],
-                    [".", "9", "8", ".", ".", ".", ".", "6", "."],
-                    ["8", ".", ".", ".", "6", ".", ".", ".", "3"],
-                    ["4", ".", ".", "8", ".", "3", ".", ".", "1"],
-                    ["7", ".", ".", ".", "2", ".", ".", ".", "6"],
-                    [".", "6", ".", ".", ".", ".", "2", "8", "."],
-                    [".", ".", ".", "4", "1", "9", ".", ".", "5"],
-                    [".", ".", ".", ".", "8", ".", ".", "7", "9"],
-                ]
-            )
-        )
-        self.assertFalse(
-            solution.is_valid_sudoku(
-                [
-                    [".", ".", "4", ".", ".", ".", "6", "3", "."],
-                    [".", ".", ".", ".", ".", ".", ".", ".", "."],
-                    ["5", ".", ".", ".", ".", ".", ".", "9", "."],
-                    [".", ".", ".", "5", "6", ".", ".", ".", "."],
-                    ["4", ".", "3", ".", ".", ".", ".", ".", "1"],
-                    [".", ".", ".", "7", ".", ".", ".", ".", "."],
-                    [".", ".", ".", "5", ".", ".", ".", ".", "."],
-                    [".", ".", ".", ".", ".", ".", ".", ".", "."],
-                    [".", ".", ".", ".", ".", ".", ".", ".", "."],
-                ]
-            )
-        )
+    def setUp(self) -> None:
+        self.solution = Solution()
+
+    @staticmethod
+    def board(
+        rows: tuple[str, ...], changes: dict[tuple[int, int], str]
+    ) -> list[list[str]]:
+        """Build a board from its rows, then write `changes`: (row, column) -> digit."""
+        cells = [list(row) for row in rows]
+        for (row, column), digit in changes.items():
+            cells[row][column] = digit
+        return cells
+
+    def test_is_valid_sudoku(self) -> None:
+        cases = [
+            # (description, rows, changes, expected)
+            ("LeetCode example 1", self.VALID, {}, True),
+            ("LeetCode example 2: 8 twice", self.VALID, {(0, 0): "8"}, False),
+            ("empty board", self.EMPTY, {}, True),
+            ("a single digit", self.EMPTY, {(4, 4): "5"}, True),
+            ("twice in a row only", self.EMPTY, {(0, 0): "5", (0, 8): "5"}, False),
+            ("twice in a column only", self.EMPTY, {(0, 0): "5", (8, 0): "5"}, False),
+            ("twice in a box only", self.EMPTY, {(0, 0): "5", (1, 1): "5"}, False),
+            ("twice in the last box", self.EMPTY, {(6, 6): "9", (8, 8): "9"}, False),
+            (
+                "twice in a box of a filled board",
+                self.VALID,
+                {(1, 1): "5", (1, 5): "8"},
+                False,
+            ),
+            (
+                "the same digit in neighbouring boxes",
+                self.EMPTY,
+                {(2, 2): "5", (3, 3): "5"},
+                True,
+            ),
+            (
+                "the same digit on the diagonal",
+                self.EMPTY,
+                {(0, 0): "5", (4, 4): "5", (8, 8): "5"},
+                True,
+            ),
+            ("a row with all nine digits", ("123456789", *self.EMPTY[1:]), {}, True),
+        ]
+        for description, rows, changes, expected in cases:
+            with self.subTest(description):
+                board = self.board(rows, changes)
+                self.assertEqual(self.solution.is_valid_sudoku(board), expected)
 
 
 if __name__ == "__main__":
     unittest.main()
 
-# python 36-medium-valid-sudoku.py
+
+"""
+uv run python src/leet_code/arrays_and_hashing/36-medium-valid-sudoku.py
+"""
