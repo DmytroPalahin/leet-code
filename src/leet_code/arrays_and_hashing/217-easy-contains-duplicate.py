@@ -2,11 +2,10 @@
 # twice in the array, and return false if every element is distinct
 
 import unittest
-from typing import List
 
 
 class Solution:
-    def contains_duplicate(self, nums: List[int]) -> bool:
+    def contains_duplicate(self, nums: list[int]) -> bool:
         nums_set = set(nums)
         return len(nums) != len(nums_set)
 
