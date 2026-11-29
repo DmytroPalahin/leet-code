@@ -45,22 +45,39 @@ class Solution:
 
 
 class TestSolution(unittest.TestCase):
-    def test_trap_aux(self):
-        solution = Solution()
+    def setUp(self) -> None:
+        self.solution = Solution()
 
-        # test cases
-        self.assertEqual(solution.trap_aux([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]), 6)
-        self.assertEqual(solution.trap_aux([4, 2, 0, 3, 2, 5]), 9)
-
-    def test_trap(self):
-        solution = Solution()
-
-        # test cases
-        self.assertEqual(solution.trap([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]), 6)
-        self.assertEqual(solution.trap([4, 2, 0, 3, 2, 5]), 9)
+    def test_trap(self) -> None:
+        cases = [
+            # (height, expected)
+            ([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1], 6),  # LeetCode example 1
+            ([4, 2, 0, 3, 2, 5], 9),  # LeetCode example 2
+            ([5], 0),  # a single bar
+            ([3, 3], 0),  # two bars: nothing between them
+            ([0, 0, 0], 0),  # no bars at all
+            ([1, 2, 3, 4], 0),  # increasing: the water runs off to the left
+            ([4, 3, 2, 1], 0),  # decreasing: the water runs off to the right
+            ([2, 0, 2], 2),  # one hole
+            ([3, 0, 0, 3], 6),  # a wide hole
+            ([5, 0, 1], 1),  # limited by the lower right wall
+            ([1, 0, 5], 1),  # limited by the lower left wall
+            ([2, 1, 0, 1, 2], 4),  # a valley
+            ([3, 1, 2, 1, 3], 5),  # a bump inside the pool
+            ([4, 1, 3, 1, 5], 7),  # walls of different height
+            ([5, 2, 1, 2, 1, 5], 14),  # a deep pool with an uneven floor
+        ]
+        # both implementations must give the same answers
+        for method in (self.solution.trap, self.solution.trap_aux):
+            for height, expected in cases:
+                with self.subTest(method=method.__name__, height=height):
+                    self.assertEqual(method(height), expected)
 
 
 if __name__ == "__main__":
     unittest.main()
 
-# python 42-hard-trapping-rain-water.py
+
+"""
+uv run python src/leet_code/two_pointers/42-hard-trapping-rain-water.py
+"""
