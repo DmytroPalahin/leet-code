@@ -21,15 +21,31 @@ class Solution:
 
 
 class TestSolution(unittest.TestCase):
-    def test_top_k_frequent(self):
-        solution = Solution()
+    def setUp(self) -> None:
+        self.solution = Solution()
 
-        # test cases
-        self.assertEqual(solution.top_k_frequent([1, 1, 1, 2, 2, 3], 2), [1, 2])
-        self.assertEqual(solution.top_k_frequent([1], 1), [1])
+    def test_top_k_frequent(self) -> None:
+        cases = [
+            # (nums, k, expected)
+            ([1, 1, 1, 2, 2, 3], 2, [1, 2]),  # LeetCode example 1
+            ([1], 1, [1]),  # LeetCode example 2: a single number
+            ([1, 2, 1, 2, 1, 2, 3, 1, 3, 2], 2, [1, 2]),  # LeetCode example 3
+            ([4, 4, 4, 5, 5, 6], 1, [4]),  # only the most frequent one
+            ([7, 7, 7, 7], 1, [7]),  # one number repeated
+            ([1, 2, 3], 3, [1, 2, 3]),  # k is the number of distinct values
+            ([-1, -1, 2, 2, 2, 3], 2, [2, -1]),  # negative numbers
+            ([5, 3, 5, 3, 5, 1], 2, [5, 3]),  # equal numbers are not neighbours
+        ]
+        for nums, k, expected in cases:
+            with self.subTest(nums=nums, k=k):
+                # the problem accepts the answer in any order
+                self.assertCountEqual(self.solution.top_k_frequent(nums, k), expected)
 
 
 if __name__ == "__main__":
     unittest.main()
 
-# python 347-medium-top-k-frequent-elements.py
+
+"""
+uv run python src/leet_code/arrays_and_hashing/347-medium-top-k-frequent-elements.py
+"""
