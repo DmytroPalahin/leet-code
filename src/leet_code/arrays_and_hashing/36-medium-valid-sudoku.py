@@ -5,43 +5,38 @@
 # Each of the nine 3 x 3 sub-boxes of the grid must contain the digits 1-9 without repetition
 
 import unittest
-from typing import List
 
 SIZE = 9
 SUB_SIZE = 3
 
 
 class Solution:
-    def without_repetition(self, lst: List[int]) -> bool:
+    def without_repetition(self, lst: list[str]) -> bool:
         lst_no_point = [element for element in lst if element != "."]
         lst_no_point_set = set(lst_no_point)
         return len(lst_no_point_set) == len(lst_no_point)
 
-    def check_rows(self, board: List[List[int]]) -> bool:
-        for i in range(SIZE):  # noqa: SIM110
-            if not self.without_repetition(board[i]):
-                return False
-        return True
+    def check_rows(self, board: list[list[str]]) -> bool:
+        return all(self.without_repetition(row) for row in board)
 
-    def check_columns(self, board: List[List[int]]) -> bool:
+    def check_columns(self, board: list[list[str]]) -> bool:
         for i in range(SIZE):
             column_i = [row[i] for row in board]
             if not self.without_repetition(column_i):
                 return False
         return True
 
-    def check_sub_boxes(self, board: List[List[int]]) -> bool:
+    def check_sub_boxes(self, board: list[list[str]]) -> bool:
         for i in range(SUB_SIZE):
             for j in range(SUB_SIZE):
-                sub_box = []
+                sub_box: list[str] = []
                 for ii in range(SUB_SIZE * i, SUB_SIZE * (i + 1)):
-                    for jj in range(SUB_SIZE * j, SUB_SIZE * (j + 1)):
-                        sub_box.append(board[ii][jj])
+                    sub_box.extend(board[ii][SUB_SIZE * j : SUB_SIZE * (j + 1)])
                 if not self.without_repetition(sub_box):
                     return False
         return True
 
-    def is_valid_sudoku(self, board: List[List[int]]) -> bool:
+    def is_valid_sudoku(self, board: list[list[str]]) -> bool:
         return (
             self.check_rows(board)
             and self.check_columns(board)
