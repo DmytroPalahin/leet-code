@@ -20,25 +20,36 @@ class Solution:
 
 
 class TestSolution(unittest.TestCase):
-    def test_(self):
-        solution = Solution()
+    def setUp(self) -> None:
+        self.solution = Solution()
 
-        # test cases
-        self.assertEqual(
-            solution.daily_temperatures([73, 74, 75, 71, 69, 72, 76, 73]),
-            [1, 1, 4, 2, 1, 1, 0, 0],
-        )
-        self.assertEqual(
-            solution.daily_temperatures([30, 40, 50, 60]),
-            [1, 1, 1, 0],
-        )
-        self.assertEqual(
-            solution.daily_temperatures([30, 60, 90]),
-            [1, 1, 0],
-        )
+    def test_daily_temperatures(self) -> None:
+        cases = [
+            # (temperatures, expected)
+            (
+                [73, 74, 75, 71, 69, 72, 76, 73],
+                [1, 1, 4, 2, 1, 1, 0, 0],
+            ),  # LeetCode example 1
+            ([30, 40, 50, 60], [1, 1, 1, 0]),  # LeetCode example 2
+            ([30, 60, 90], [1, 1, 0]),  # LeetCode example 3
+            ([50], [0]),  # a single day
+            ([], []),  # no days (outside the LeetCode constraints)
+            ([90, 80, 70], [0, 0, 0]),  # only colder days ahead
+            ([70, 70, 70], [0, 0, 0]),  # the same temperature is not warmer
+            ([70, 70, 71], [2, 1, 0]),  # equal days wait for the same warmer day
+            ([75, 71, 69, 72], [0, 2, 1, 0]),  # one warmer day answers two days
+        ]
+        for temperatures, expected in cases:
+            with self.subTest(temperatures=temperatures):
+                self.assertEqual(
+                    self.solution.daily_temperatures(temperatures), expected
+                )
 
 
 if __name__ == "__main__":
     unittest.main()
 
-# python 739-medium-daily-temperatures.py
+
+"""
+uv run python src/leet_code/stack/739-medium-daily-temperatures.py
+"""
