@@ -71,6 +71,9 @@ uv run pytest
 
 There is no environment to activate: `uv run <command>` runs the command inside the project environment (`.venv/`) and first makes sure that environment matches `uv.lock`.
 
+> [!NOTE]
+> Cloned into iCloud Drive? Before step 2, move the environment out of iCloud as described in [Repository in iCloud Drive](#repository-in-icloud-drive).
+
 ## 🧰 Command Reference
 
 Run `make help` to print the list of targets.
@@ -289,4 +292,23 @@ To make a release:
 | CI or `uv sync --locked` says the lock file needs to be updated | `pyproject.toml` changed without `uv.lock`. Run `uv lock` and commit both files. |
 | `ruff check` reports `F401 imported but unused` and does not fix it | By design, see [Automation](#-automation). Delete the import by hand. |
 | The editor shows Ruff warnings that `make lint` does not | The editor is using its own Ruff settings instead of `pyproject.toml`. The terminal, the hooks and CI are the reference. |
-| `ModuleNotFoundError: No module named 'leet_code'` when a file is run directly, with the repository inside iCloud Drive | iCloud marks the files of `.venv` as hidden, and Python 3.12 skips the hidden file that makes the project importable. Keep the environment outside iCloud and leave `.venv` as a symbolic link to it; tests run through pytest are not affected. |
+| `ModuleNotFoundError: No module named 'leet_code'` when a file is run directly, with the repository inside iCloud Drive | iCloud marks the files of `.venv` as hidden, and Python 3.12 skips the hidden file that makes the project importable. Tests run through pytest are not affected. Fix: [Repository in iCloud Drive](#repository-in-icloud-drive). |
+| `uv` warns `Failed to uninstall package ... due to missing RECORD file`, with the repository inside iCloud Drive | iCloud left copies of the environment's files with ` 2` in their names, and uv cannot fully remove the old versions. The new versions are installed and work, but the warning repeats on every `uv` command. Fix: [Repository in iCloud Drive](#repository-in-icloud-drive). |
+
+### Repository in iCloud Drive
+
+iCloud syncs every file in the folder, `.venv/` included, and that breaks the environment in two ways:
+
+- It marks the files as hidden, and Python 3.12 skips the hidden file that makes `leet_code` importable.
+- It leaves copies with ` 2` in their names (`RECORD 2`, `__init__ 2.py`). uv does not know about them, so after an update the old versions stay half-removed.
+
+Keep the environment outside iCloud and leave only a link to it in the repository. Run once, from the repository folder:
+
+```bash
+rm -rf .venv                     # 1. delete the environment inside iCloud
+uv venv ~/.venvs/leet-code       # 2. create a new one outside iCloud
+ln -s ~/.venvs/leet-code .venv   # 3. leave a link to it in the repository
+uv sync                          # 4. install the dependencies into it
+```
+
+uv follows the link, so `uv run`, the git hooks and every `make` target work as before, and git keeps ignoring `.venv`. If the editor loses the interpreter, select `.venv/bin/python` again.
