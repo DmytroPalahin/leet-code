@@ -4,11 +4,10 @@
 # If there is no future day for which this is possible, keep answer[i] == 0 instead
 
 import unittest
-from typing import List
 
 
 class Solution:
-    def daily_temperatures(self, temperatures: List[int]) -> List[int]:
+    def daily_temperatures(self, temperatures: list[int]) -> list[int]:
         # monotonic stack
         res = [0] * len(temperatures)
         stack = []  # pair -> (temp, index)
