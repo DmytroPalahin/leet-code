@@ -12,27 +12,27 @@
 # The answer and all the intermediate calculations can be represented in a 32-bit integer
 
 import unittest
-from typing import List
 
 
 class Solution:
-    def eval_rpn(self, tokens: List[str]) -> int:
+    def eval_rpn(self, tokens: list[str]) -> int:
         stack = []
         for token in tokens:
-            if token == "+":
-                stack.append(stack.pop() + stack.pop())
-            elif token == "-":
-                token_1 = stack.pop()
-                token_2 = stack.pop()
-                stack.append(token_2 - token_1)
-            elif token == "*":
-                stack.append(stack.pop() * stack.pop())
-            elif token == "/":
-                token_1 = stack.pop()
-                token_2 = stack.pop()
-                stack.append(int(token_2 / token_1))
-            else:
-                stack.append(int(token))
+            match token:
+                case "+":
+                    stack.append(stack.pop() + stack.pop())
+                case "-":
+                    token_1 = stack.pop()
+                    token_2 = stack.pop()
+                    stack.append(token_2 - token_1)
+                case "*":
+                    stack.append(stack.pop() * stack.pop())
+                case "/":
+                    token_1 = stack.pop()
+                    token_2 = stack.pop()
+                    stack.append(int(token_2 / token_1))
+                case _:
+                    stack.append(int(token))
         return stack.pop()
 
 
