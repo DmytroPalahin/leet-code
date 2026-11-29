@@ -7,8 +7,8 @@
 
 import unittest
 
-OPEN_BRACKETS = set("({[")
-CLOSE_BRACKETS = set(")}]")
+OPEN_BRACKETS: set[str] = set("({[")
+CLOSE_BRACKETS: set[str] = set(")}]")
 PARENTHESES = "()"
 CURLY = "{}"
 SQUARE = "[]"
@@ -18,14 +18,14 @@ class Solution:
     def is_valid(self, s: str) -> bool:
         if len(s) % 2 == 1:
             return False
-        stack = []
+        stack: list[str] = []
         for br in s:
             if br in OPEN_BRACKETS:
                 stack.append(br)
             else:
                 if len(stack) == 0:
                     return False
-                opn_br = stack.pop()
+                opn_br: str = stack.pop()
                 if not (
                     (opn_br in PARENTHESES and br in PARENTHESES)
                     or (opn_br in CURLY and br in CURLY)
