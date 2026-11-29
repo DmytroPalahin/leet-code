@@ -2,24 +2,25 @@
 # of each bar is 1, compute how much water it can trap after raining
 
 import unittest
-from typing import List
 
 
 class Solution:
     # without two pointers have Time Limit Exceeded
-    def trap_aux(self, height: List[int]) -> int:
+    def trap_aux(self, height: list[int]) -> int:
         # water height at i-th position: min(max_left_h, max_right_h) - height[i]
-        max_left_height = [max(height[:i]) if i > 0 else 0 for i in range(len(height))]
-        max_right_height = [
+        max_left_height: list[int] = [
+            max(height[:i]) if i > 0 else 0 for i in range(len(height))
+        ]
+        max_right_height: list[int] = [
             max(height[i + 1 :]) if i + 1 < len(height) else 0
             for i in range(len(height))
         ]
-        min_max_left_right = [
+        min_max_left_right: list[int] = [
             min(max_left_height[i], max_right_height[i]) for i in range(len(height))
         ]
-        water_trapped = []
+        water_trapped: list[int] = []
         for i in range(len(height)):
-            diff = min_max_left_right[i] - height[i]
+            diff: int = min_max_left_right[i] - height[i]
             if diff > 0:
                 water_trapped.append(diff)
             else:
@@ -27,7 +28,7 @@ class Solution:
 
         return sum(water_trapped)
 
-    def trap(self, height: List[int]) -> int:
+    def trap(self, height: list[int]) -> int:
         left, right = 0, len(height) - 1
         max_left, max_right = height[left], height[right]
         water_trapped = 0
