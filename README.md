@@ -1,65 +1,149 @@
-# 🧠 Leet-Code
+<div align="center">
 
-[📊 Tracker](./TRACKER.md)
+# 🧠 LeetCode
 
-Welcome to my **LeetCode** solutions repository!
+My Python solutions to [LeetCode](https://leetcode.com/) problems, organized by topic.
+One file per problem: the statement, the solution and its unit tests.
 
-Here you'll find my 🐍 Python implementations for various **LeetCode** problems, focusing on algorithms and data structures.
+[![CI](https://github.com/DmytroPalahin/leet-code/actions/workflows/ci.yml/badge.svg)](https://github.com/DmytroPalahin/leet-code/actions/workflows/ci.yml)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](./.pre-commit-config.yaml)
+[![Dependabot](https://img.shields.io/badge/dependabot-enabled-025E8C?logo=dependabot&logoColor=white)](./.github/dependabot.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+
+[![Solved](https://img.shields.io/badge/solved-24%20%2F%20150-brightgreen)](./TRACKER.md)
+[![Easy](https://img.shields.io/badge/easy-6-00B8A3)](./TRACKER.md)
+[![Medium](https://img.shields.io/badge/medium-16-FFC01E)](./TRACKER.md)
+[![Hard](https://img.shields.io/badge/hard-2-FF375F)](./TRACKER.md)
+[![Last commit](https://img.shields.io/github/last-commit/DmytroPalahin/leet-code)](https://github.com/DmytroPalahin/leet-code/commits/main)
+
+</div>
+
+<!--
+## 📈 Progress
+
+**24 / 150** problems solved — every one of them is listed with links in the [📊 Tracker](./TRACKER.md).
+
+```mermaid
+flowchart TD
+    AH["Arrays & Hashing"]:::done ==> TP["Two Pointers"]:::done
+    AH ==> ST["Stack"]:::done
+    TP ==> BS["Binary Search"]:::wip
+    TP ==> SW["Sliding Window"]
+    TP ==> LL["Linked List"]
+    BS ==> TR["Trees"]
+    LL ==> TR
+    TR ==> TRI["Tries"]
+    TR ==> HP["Heap / Priority Queue"]
+    TR ==> BT["Backtracking"]
+    HP ==> IN["Intervals"]
+    HP ==> GR["Greedy"]
+    HP ==> AG["Advanced Graphs"]
+    BT ==> G["Graphs"]
+    BT ==> DP1["1-D DP"]
+    G ==> AG
+    G ==> DP2["2-D DP"]
+    G ==> MG["Math & Geometry"]
+    DP1 ==> DP2
+    DP1 ==> BM["Bit Manipulation"]
+    BM ==> MG
+
+    classDef done fill:#2ea043,stroke:#238636,color:#ffffff
+    classDef wip fill:#d29922,stroke:#9e6a03,color:#ffffff
+```
+
+🟩 completed · 🟨 in progress · ⬜ not started
+-->
+
+Every solved problem is listed with links in the [📊 Tracker](./TRACKER.md).
 
 ## 🚀 Getting Started
 
-Follow these steps to get up and running:
+You need [git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/). uv downloads the right Python and every tool the project uses.
 
-1. 📥 **Clone the repository:**
+```bash
+git clone https://github.com/DmytroPalahin/leet-code.git
+cd leet-code
+make install
+```
 
-    ```bash
-    git clone https://github.com/DmytroPalahin/leet-code.git
-    ```
-
-2. 🎉 **Create a conda environment:**
-
-    If you don't have `conda` installed, you can download it [here](https://docs.conda.io/en/latest/miniconda.html).
-
-    You can use the provided `environment.yml` file to create a new conda environment:
-
-    ```bash
-    conda env create -f environment.yml --prefix ./.conda
-    ```
-
-    Or just create a new environment with the following command:
-
-    ```bash
-    micromamba create -y --prefix ./.conda python=3.10
-    ```
-
-3. 💄 **Activate the environment:**
-
-    ```bash
-    conda activate ./.conda
-    ```
-
-4. ⚡️ **Install the package:**
-
-    ```bash
-    pip install -e .
-    ```
+Without `make`: `uv sync`, then `uv run pre-commit install`.
 
 ## 📚 Usage
 
-To run a specific solution execute the Python script in the ⌨️ terminal. For example:
+Every task has a short `make` target and a plain `uv` command.
 
-```bash
-python <problem-name.py>
+| Task | make | uv |
+| --- | --- | --- |
+| Run one solution with its tests | `make run FILE=<path>` | `uv run python <path>` |
+| Run all tests with the coverage report | `make test` | `uv run pytest` |
+| Run the tests of one topic | `make test ARGS=src/leet_code/stack` | `uv run pytest src/leet_code/stack` |
+| Auto-fix lint issues and format | `make fix` | `uv run ruff check --fix`<br>`uv run ruff format` |
+| Run everything CI runs | `make check` | see [CONTRIBUTING.md](./CONTRIBUTING.md#-command-reference) |
+
+`make help` lists every target. The full command reference, with a step-by-step start for newcomers, is in [CONTRIBUTING.md](./CONTRIBUTING.md).
+
+## 🗂️ Repository Layout
+
+```text
+leet-code/
+├── src/leet_code/                # solutions, one folder per topic
+│   ├── arrays_and_hashing/
+│   ├── two_pointers/
+│   ├── stack/
+│   ├── binary_search/
+│   └── ...
+├── notebooks/                    # scratch notebooks for experiments
+├── roadmap/                      # roadmap screenshots, one per topic
+├── .github/
+│   ├── workflows/ci.yml          # lint, hooks and tests on every push
+│   └── dependabot.yml            # weekly dependency updates
+├── .pre-commit-config.yaml       # checks that run before every commit
+├── .gitattributes                # line endings, binary files, diff settings
+├── Makefile                      # short names for the everyday commands
+├── pyproject.toml                # uv project, Ruff, pytest and coverage config
+├── uv.lock                       # exact versions of every dependency
+├── TRACKER.md                    # solved problems with links
+├── CONTRIBUTING.md               # commands, conventions, solution template
+└── CHANGELOG.md                  # changes to layout and tooling
 ```
 
-## 🏆 LeetCode Stats
+## 🧩 Conventions
 
-<!-- [![](https://leetcard.Dmytro-Palahin.cool/leetcode?site=cn)](https://leetcard.Dmytro-Palahin.cool/leetcode?site=cn)
+- **File name:** `<id>-<difficulty>-<kebab-case-title>.py`, for example `875-medium-koko-eating-bananas.py`.
+- **Folder:** the topic in `snake_case`, for example `binary_search/`.
+- **File anatomy:** problem statement as a comment → `Solution` class → `TestSolution` test class → `unittest.main()` guard.
+- **Naming:** LeetCode's `camelCase` method names are rewritten in `snake_case`.
+- **Tests:** a table of cases with one `subTest` per case, covering the LeetCode examples and the edge cases.
 
-[![](https://leetcard.Dmytro-Palahin.cool/Dmytro-Palahincool?border=0&radius=20)](https://leetcard.Dmytro-Palahin.cool/Dmytro-Palahincool?border=0&radius=20) -->
+The full template and the testing guidelines are in [CONTRIBUTING.md](./CONTRIBUTING.md).
 
-<!-- [![LeetCode Stats](https://leetcode-stats.vercel.app/api?username=Dmytro-Palahin&theme=dark)](https://leetcode.com/Dmytro-Palahin/) -->
+## 🛠️ Tooling
+
+| Tool | Role |
+| --- | --- |
+| [uv](https://docs.astral.sh/uv/) | Python version, virtual environment, dependencies, lock file |
+| [Ruff](https://docs.astral.sh/ruff/) | Linter and formatter |
+| [pytest](https://docs.pytest.org/) | Test runner with coverage (collects the `unittest` classes inside each solution) |
+| [pre-commit](https://pre-commit.com/) | Runs the file checks, Ruff and the lock-file check before every commit |
+| [GitHub Actions](./.github/workflows/ci.yml) | Runs the linter, the hooks and the tests on every push and pull request |
+| [Dependabot](./.github/dependabot.yml) | Opens weekly pull requests that update the packages, the actions and the hooks |
+| [make](./Makefile) | Short names for the everyday commands |
+
+## 🤝 Contributing
+
+This is a personal learning repository, but suggestions are welcome — a missed edge case, a cleaner approach, a typo. See [CONTRIBUTING.md](./CONTRIBUTING.md).
+
+## 📄 License and Credits
+
+Released under the [MIT License](./LICENSE). Problem statements belong to [LeetCode](https://leetcode.com/). The order of the topics and the screenshots in `roadmap/` come from the [NeetCode](https://neetcode.io/roadmap) roadmap.
 
 ---
 
+<div align="center">
+
 Happy coding! 💻🤗
+
+</div>
