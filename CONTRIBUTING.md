@@ -265,12 +265,20 @@ A commit subject starts with one emoji for the type of the change, followed by a
 | 🎨 | style | formatting, no change of logic | `🎨 format stack solutions` |
 | 👷 | ci, build | workflows, tooling, dependencies | `👷 add dependabot` |
 | 🔧 | chore | configuration and housekeeping | `🔧 tune ruff rules` |
+| 🚀 | release | a release commit | `🚀 release 0.1.0` |
 
 One emoji per commit, the same emoji for the same type every time.
 
 ## 📓 Changelog
 
 [CHANGELOG.md](./CHANGELOG.md) records changes to the repository itself — layout, tooling, conventions. Add a line under `Unreleased` when you change one of those. Solved problems go to the tracker, not to the changelog.
+
+To make a release:
+
+1. Move the `Unreleased` entries into a new section `## [X.Y.Z] - YYYY-MM-DD` and add its link at the bottom of the file.
+2. Set the same `version` in `pyproject.toml` and run `uv lock`.
+3. Commit as `🚀 release X.Y.Z`, tag the commit `vX.Y.Z` and push both.
+4. Publish a GitHub release for the tag with the notes of that section.
 
 ## 🩹 Troubleshooting
 
