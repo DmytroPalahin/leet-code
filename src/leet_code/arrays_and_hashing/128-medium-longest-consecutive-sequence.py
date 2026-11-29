@@ -3,11 +3,10 @@
 # You must write an algorithm that runs in O(n) time
 
 import unittest
-from typing import List
 
 
 class Solution:
-    def longest_consecutive(self, nums: List[int]) -> int:
+    def longest_consecutive(self, nums: list[int]) -> int:
         nums_set = set(nums)
         seq = []
         sub_seq = []
@@ -24,8 +23,7 @@ class Solution:
         # get the length of the longest consecutive sub-sequence
         max_length = 0
         for sub_seq in seq:
-            if len(sub_seq) > max_length:
-                max_length = len(sub_seq)
+            max_length = max(max_length, len(sub_seq))
         return max_length
 
 
