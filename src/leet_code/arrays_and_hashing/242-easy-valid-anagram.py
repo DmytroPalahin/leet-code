@@ -25,16 +25,31 @@ class Solution:
 
 
 class TestSolution(unittest.TestCase):
-    def test_is_anagram(self):
-        solution = Solution()
+    def setUp(self) -> None:
+        self.solution = Solution()
 
-        # test cases
-        self.assertTrue(solution.is_anagram("anagram", "nagaram"))
-        self.assertFalse(solution.is_anagram("rat", "cat"))
-        self.assertTrue(solution.is_anagram("hello", "ehlol"))
+    def test_is_anagram(self) -> None:
+        cases = [
+            # (s, t, expected)
+            ("anagram", "nagaram", True),  # LeetCode example 1
+            ("hello", "ehlol", True),
+            ("abc", "abc", True),  # identical strings
+            ("a", "a", True),  # single character
+            ("", "", True),  # empty strings
+            ("日本", "本日", True),  # non-ASCII characters (LeetCode follow-up)
+            ("rat", "cat", False),  # same length, different letters
+            ("aab", "abb", False),  # same letters, different counts
+            ("ab", "abc", False),  # different lengths
+        ]
+        for s, t, expected in cases:
+            with self.subTest(s=s, t=t):
+                self.assertEqual(self.solution.is_anagram(s, t), expected)
 
 
 if __name__ == "__main__":
     unittest.main()
 
-# python 242-easy-valid-anagram.py
+
+"""
+uv run python src/leet_code/arrays_and_hashing/242-easy-valid-anagram.py
+"""
