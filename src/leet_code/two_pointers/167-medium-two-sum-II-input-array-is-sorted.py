@@ -7,11 +7,10 @@
 # Your solution must use only constant extra space
 
 import unittest
-from typing import List
 
 
 class Solution:
-    def two_sum(self, numbers: List[int], target: int) -> List[int]:
+    def two_sum(self, numbers: list[int], target: int) -> list[int]:
         left, right = 0, len(numbers) - 1
         while left < right:
             cur_sum = numbers[left] + numbers[right]
