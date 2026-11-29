@@ -8,29 +8,20 @@
 # Return the number of car fleets that will arrive at the destination
 
 import unittest
-from typing import List
 
 
 class Solution:
-    def car_fleet(self, target: int, position: List[int], speed: List[int]) -> int:
+    def car_fleet(self, target: int, position: list[int], speed: list[int]) -> int:
         nb_fleets = 0
-        time = []
-        pos_speed = []
+        pos_speed: list[tuple[int, int]] = sorted(zip(position, speed, strict=True))
+        time: list[float] = [(target - pos) / spd for pos, spd in pos_speed]
 
-        for i in range(len(position)):
-            pos_speed.append((position[i], speed[i]))
-
-        pos_speed.sort(key=lambda x: x[0])
-
-        for i in range(len(pos_speed)):
-            time.append((target - pos_speed[i][0]) / pos_speed[i][1])
-
-        i = len(time) - 1
+        i: int = len(time) - 1
         while i >= 0:
-            j = i - 1
-            while time[i] >= time[j] and j >= 0:
+            j: int = i - 1
+            while j >= 0 and time[i] >= time[j]:
                 j -= 1
-            i = j
+            i: int = j
             nb_fleets += 1
         return nb_fleets
 
