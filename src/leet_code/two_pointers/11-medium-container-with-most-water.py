@@ -5,16 +5,17 @@
 # Notice that you may not slant the container
 
 import unittest
-from typing import List
 
 
 class Solution:
-    def max_area(self, height: List[int]) -> int:
+    def max_area(self, height: list[int]) -> int:
         max_area = 0
         left = 0
-        right = len(height) - 1
+        right: int = len(height) - 1
         while left < right:
-            max_area = max(max_area, (right - left) * min(height[left], height[right]))
+            max_area: int = max(
+                max_area, (right - left) * min(height[left], height[right])
+            )
             if height[left] < height[right]:
                 left += 1
             else:
