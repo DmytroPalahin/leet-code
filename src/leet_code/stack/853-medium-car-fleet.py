@@ -27,16 +27,34 @@ class Solution:
 
 
 class TestSolution(unittest.TestCase):
-    def test_car_fleet(self):
-        solution = Solution()
+    def setUp(self) -> None:
+        self.solution = Solution()
 
-        # test cases
-        self.assertEqual(solution.car_fleet(12, [10, 8, 0, 5, 3], [2, 4, 1, 1, 3]), 3)
-        self.assertEqual(solution.car_fleet(10, [3], [3]), 1)
-        self.assertEqual(solution.car_fleet(100, [0, 2, 4], [4, 2, 1]), 1)
+    def test_car_fleet(self) -> None:
+        cases: list[tuple[int, list[int], list[int], int]] = [
+            # (target, position, speed, expected)
+            (12, [10, 8, 0, 5, 3], [2, 4, 1, 1, 3], 3),  # LeetCode example 1
+            (10, [3], [3], 1),  # LeetCode example 2: a single car
+            (100, [0, 2, 4], [4, 2, 1], 1),  # LeetCode example 3: all merge
+            (10, [0, 4], [2, 1], 1),  # the car behind catches up before the target
+            (10, [0, 5], [2, 1], 1),  # catches up exactly at the target
+            (10, [0, 8], [4, 1], 2),  # would catch up only after the target
+            (10, [0, 5], [1, 1], 2),  # same speed: never catches up
+            (10, [0, 5], [1, 5], 2),  # the car ahead is faster
+            (10, [6, 2, 4], [1, 1, 1], 3),  # positions not sorted, no merges
+            (10, [0, 2, 4], [10, 10, 1], 1),  # a slow car ahead blocks everyone
+        ]
+        for target, position, speed, expected in cases:
+            with self.subTest(target=target, position=position, speed=speed):
+                self.assertEqual(
+                    self.solution.car_fleet(target, position, speed), expected
+                )
 
 
 if __name__ == "__main__":
     unittest.main()
 
-# python 853-medium-car-fleet.py
+
+"""
+uv run python src/leet_code/stack/853-medium-car-fleet.py
+"""
