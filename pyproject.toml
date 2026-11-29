@@ -1,7 +1,7 @@
 [project]
 name = "leet-code"
 version = "0.1.0"
-description = "Python solutions for LeetCode problems"
+description = "LeetCode solutions in Python"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
