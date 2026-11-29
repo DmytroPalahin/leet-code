@@ -232,22 +232,35 @@ section-order = [
 ]
 
 
+# -----------------------------------------------------------------------------
+# pytest
+# -----------------------------------------------------------------------------
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+# tests live inside the solution files, so every file under src is a test module
+testpaths = ["src"]
+python_files = ["*.py"]
 pythonpath = ["src"]
+
 addopts = [
     "-ra",
     "--strict-config",
     "--strict-markers",
+    # file names such as `1-easy-two-sum.py` are not valid module names
+    "--import-mode=importlib",
     "--cov=src/leet_code",
     "--cov-report=term-missing",
 ]
+
 filterwarnings = [
     "error",
     "ignore::DeprecationWarning",
     "ignore::PendingDeprecationWarning",
 ]
 
+
+# -----------------------------------------------------------------------------
+# coverage
+# -----------------------------------------------------------------------------
 [tool.coverage.run]
 branch = true
 source = ["src/leet_code"]
@@ -256,6 +269,7 @@ source = ["src/leet_code"]
 show_missing = true
 skip_covered = true
 precision = 2
+
 exclude_lines = [
     "pragma: no cover",
     "if TYPE_CHECKING:",
