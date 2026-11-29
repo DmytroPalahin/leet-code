@@ -6,16 +6,15 @@
 # using the division operation
 
 import unittest
-from typing import List
 
 
 class Solution:
-    def product_except_self(self, nums: List[int]) -> List[int]:
+    def product_except_self(self, nums: list[int]) -> list[int]:
         # create an array that stores the product of all the elements to the left of each index
         # create a second pass to store the product of all the elements to the right of each index
         # multiply the left and right products
-        left_product = [1] * len(nums)
-        right_product = [1] * len(nums)
+        left_product: list[int] = [1] * len(nums)
+        right_product: list[int] = [1] * len(nums)
 
         p = 1
         i = 1
@@ -25,13 +24,13 @@ class Solution:
             i += 1
 
         p = 1
-        i = len(nums) - 2
+        i: int = len(nums) - 2
         while i >= 0:
             p *= nums[i + 1]
             right_product[i] *= p
             i -= 1
 
-        res = []
+        res: list[int] = []
         i = 0
         while i < len(nums):
             res.append(left_product[i] * right_product[i])
