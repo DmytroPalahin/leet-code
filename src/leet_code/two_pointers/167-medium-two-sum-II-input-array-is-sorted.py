@@ -24,16 +24,45 @@ class Solution:
 
 
 class TestSolution(unittest.TestCase):
-    def test_two_sum(self):
-        solution = Solution()
+    def setUp(self) -> None:
+        self.solution = Solution()
 
-        # test cases
-        self.assertEqual(solution.two_sum([2, 7, 11, 15], 9), [1, 2])
-        self.assertEqual(solution.two_sum([2, 3, 4], 6), [1, 3])
-        self.assertEqual(solution.two_sum([-1, 0], -1), [1, 2])
+    def test_two_sum(self) -> None:
+        cases = [
+            # (numbers, target, expected), the indices start at 1
+            ([2, 7, 11, 15], 9, [1, 2]),  # LeetCode example 1
+            ([2, 3, 4], 6, [1, 3]),  # LeetCode example 2: first and last
+            ([-1, 0], -1, [1, 2]),  # LeetCode example 3: two numbers
+            ([1, 2, 3, 4, 5], 3, [1, 2]),  # the pair is at the start
+            ([1, 2, 3, 4, 5], 9, [4, 5]),  # the pair is at the end
+            ([1, 3, 3, 7], 6, [2, 3]),  # equal neighbours in the middle
+            ([0, 0, 3, 4], 0, [1, 2]),  # zeros
+            ([-5, -3, 0, 2, 8], -8, [1, 2]),  # negative target
+            ([-3, -1, 2, 5, 9], 8, [2, 5]),  # only the left pointer moves
+        ]
+        for numbers, target, expected in cases:
+            with self.subTest(numbers=numbers, target=target):
+                self.assertEqual(self.solution.two_sum(numbers, target), expected)
+
+    def test_two_sum_without_solution(self) -> None:
+        cases = [
+            # (numbers, target)
+            ([1, 2, 3], 10),  # no pair adds up to the target
+            ([4], 4),  # a single number is not a pair
+            ([], 0),  # empty list
+        ]
+        for numbers, target in cases:
+            with (
+                self.subTest(numbers=numbers, target=target),
+                self.assertRaises(ValueError),
+            ):
+                self.solution.two_sum(numbers, target)
 
 
 if __name__ == "__main__":
     unittest.main()
 
-# python 167-medium-two-sum-II-input-array-is-sorted.py
+
+"""
+uv run python src/leet_code/two_pointers/167-medium-two-sum-II-input-array-is-sorted.py
+"""
