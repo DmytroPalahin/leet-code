@@ -3,17 +3,16 @@
 # Anagram is a word or phrase formed by rearranging the letters of a different
 # word or phrase, typically using all the original letters exactly once
 
-import unittest
 from collections import defaultdict
-from typing import List
+import unittest
 
 
 class Solution:
-    def group_anagrams(self, strs: List[str]) -> List[List[str]]:
+    def group_anagrams(self, strs: list[str]) -> list[list[str]]:
         # for each missing key an empty list will be automatically created
         res = defaultdict(list)
         for word in strs:
-            key = tuple(sorted(word))
+            key: tuple[str, ...] = tuple(sorted(word))
             res[key].append(word)
         return list(res.values())
 
