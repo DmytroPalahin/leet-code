@@ -13,9 +13,13 @@ Changes made before the first release are grouped by date.
 
 - `.editorconfig`, the file of my template: the editor writes every text file in UTF-8 with `LF` line endings, one final newline and no space at the end of a line, and indents each file type as the repository does (a tab in the `Makefile`, two spaces in YAML, JSON and Markdown, four in Python and TOML). Its `leet-code` section sets the line length of the Python code to 88, the value of Ruff.
 - Type checking with [ty](https://docs.astral.sh/ty/): a hook and CI run `ty check`, with three rules that ty leaves off by default (a name assigned only in some branches, a bare `list` or `dict` in an annotation, a `# ty: ignore` without the name of its rule).
+- **Release by tag**: a tag `vX.Y.Z` starts the Release workflow, which runs the checks of CI on the tagged commit, then publishes the GitHub release with the section of this file as its notes. The job that publishes installs nothing and runs no third-party action. Before the tag, `make release-check VERSION=X.Y.Z` says whether `pyproject.toml`, `CHANGELOG.md` and `main` agree, and `make notes VERSION=X.Y.Z` prints the notes.
+- **One check for a run**: the last job of CI, named `CI`, waits for the others and fails when one of them did not pass.
+- **Link check**: the Links workflow requests every link of the Markdown files with lychee, every Monday and on a pull request that changes a Markdown file. `make links` runs it locally.
+- A check of the format of this file, `tools/changelog.py`: a hook, `make changelog` and a test read the sections, their dates, their groups and their link references.
 - A check of the commit messages, `tools/commit_msg.py`: a `commit-msg` hook reads the message of a commit, `make commits` the commits a branch adds to `main`, and CI runs it on every pull request.
 - Hooks: ty, the tests (when a commit changes a file they read), markdownlint, actionlint with shellcheck, zizmor, `check-json` and `mixed-line-ending`.
-- `tests/`, the tests of the repository itself: the check of the commit messages, the `Makefile` (every `make <target>` of a document or a workflow exists) and the hooks. The tests of a solution stay in its file.
+- `tests/`, the tests of the repository itself: the two tools, `make release-check`, the `Makefile` (every `make <target>` of a document or a workflow exists), the hooks, and the workflows (every action pinned to a commit, a read-only token but for the release, a time limit for every job). The tests of a solution stay in its file.
 
 ### Changed
 

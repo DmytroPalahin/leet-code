@@ -90,6 +90,10 @@ Run `make help` to print the list of targets.
 | Run the tests with the coverage table | `make coverage` | `uv run pytest --cov` |
 | The same, with the HTML report in `htmlcov/` | `make coverage COVERAGE_ARGS=--cov-report=html` | `uv run pytest --cov --cov-report=html` |
 | Run everything CI runs | `make check` | the `lint`, `commits` and `test` commands, one after another |
+| Check the format of `CHANGELOG.md` | `make changelog` | `uv run python -m tools.changelog check` |
+| Check the links of every Markdown file (needs [lychee](https://lychee.cli.rs/)) | `make links` | `lychee --config .lychee.toml './**/*.md'` |
+| Print the notes of a release | `make notes VERSION=0.1.0` | `uv run python -m tools.changelog notes 0.1.0` |
+| Say whether HEAD can be tagged | `make release-check VERSION=X.Y.Z` | only with `make` |
 | Update the hooks and the locked dependencies | `make update` | `uv run pre-commit autoupdate`<br>`uv lock --upgrade` |
 
 One hook alone, on every file: `uv run pre-commit run <hook> --all-files`, for example `ruff-check`, `ty` or `markdownlint-cli2`.
@@ -220,7 +224,9 @@ The same checks run in three places, each one a safety net for the previous.
 | --- | --- | --- |
 | Before every commit, on the staged files | the pre-commit hooks | [.pre-commit-config.yaml](./.pre-commit-config.yaml) |
 | When the message of a commit is saved | the `commit-msg` hook | [.pre-commit-config.yaml](./.pre-commit-config.yaml) |
-| On every push to `main` and every pull request | CI: the **Lint** job (`make lint`, then `make commits`) and the **Test** job (`make coverage`, with the coverage table in the summary of the run) | [.github/workflows/ci.yml](./.github/workflows/ci.yml) |
+| On every push to `main` and every pull request | CI: the **Lint** job (`make lint`, then `make commits`), the **Test** job (`make coverage`, with the coverage table in the summary of the run), and the **CI** job, one result for the whole run | [.github/workflows/ci.yml](./.github/workflows/ci.yml) |
+| On a version tag (`vX.Y.Z`) | Release: the jobs of CI on the tagged commit and, once they all passed, **Publish the release**: `make release-check`, then the GitHub release with the notes of `CHANGELOG.md` | [.github/workflows/release.yml](./.github/workflows/release.yml) |
+| Every Monday, and on a pull request that changes a Markdown file | Links: lychee requests every link of the Markdown files | [.github/workflows/links.yml](./.github/workflows/links.yml) |
 | On the 1st and the 15th of each month | Dependabot opens pull requests with updates: GitHub Actions, Python packages, hook versions | [.github/dependabot.yml](./.github/dependabot.yml) |
 
 ### The pre-commit hooks
@@ -239,6 +245,7 @@ The same checks run in three places, each one a safety net for the previous.
 | `ruff-check`, `ruff-format` | Lint with the safe fixes applied, and format the Python files and the notebooks. |
 | `ty` | Checks the types. |
 | `pytest` | Runs the tests when a commit changes a file they read: a solution, a tool, a workflow, the `Makefile`, a document. |
+| `changelog` | Checks the format of `CHANGELOG.md`, see [Changelog](#-changelog). |
 | `commit-msg` | Checks the message of the commit, see [Commit Messages](#-commit-messages). |
 
 Ruff, ty, pytest, zizmor and shellcheck run from the project environment, so a commit, `make`, the editor and CI all use the one version pinned in `uv.lock`.
@@ -251,11 +258,24 @@ Good to know:
 - Every warning raised during the tests is an error (`filterwarnings` in `pyproject.toml`). A warning of a third-party package is silenced there by name, one line each.
 - Unused imports are reported but never removed automatically (`unfixable = ["F401"]`); delete them by hand.
 - To skip one hook once: `SKIP=ruff-check git commit -m "..."`. To skip all of them: `git commit --no-verify`. CI still runs them, and reads the commit messages of the branch.
-- The actions in the workflow are pinned to a full commit hash, with the version in a comment. Dependabot updates both.
+- The actions in the workflows are pinned to a full commit hash, with the version in a comment. Dependabot updates both.
+- The **CI** job waits for the other jobs of the run and fails when one of them did not pass: it is the one check to look at, and the only one a rule of `main` has to name.
+- Each workflow gives its token no right by default, and each job asks for what it needs: to read the repository, except the job that creates a release. That job installs nothing: `make release-check` and `make notes` run with the Python of the runner.
+- The links to LeetCode are not requested by the link check: LeetCode refuses automated clients. The exceptions are listed in [.lychee.toml](./.lychee.toml).
+- GitHub pauses a scheduled workflow after 60 days without a commit in the repository. `gh workflow enable links.yml` switches it on again.
 
 ### The tests of the repository
 
-`tests/` holds the tests of the repository itself, not of the solutions: the check of the commit messages (`tools/commit_msg.py`), the `Makefile` (every target has a line of help, and every `make <target>` written in a document or a workflow exists) and the hooks (the tests run before a commit that changes a file they read). `make test` runs them together with the tests of the solutions.
+`tests/` holds the tests of the repository itself, not of the solutions. `make test` runs them together with the tests of the solutions.
+
+| File | What it checks |
+| --- | --- |
+| `test_commit_msg.py` | the convention of the commit messages (`tools/commit_msg.py`) |
+| `test_changelog.py` | the format of `CHANGELOG.md` and the notes of a release (`tools/changelog.py`); the version of `pyproject.toml` is the newest release |
+| `test_release_check.py` | `make release-check`, run for real in a repository made for the test |
+| `test_makefile.py` | every target has a line of help, and every `make <target>` written in a document or a workflow exists |
+| `test_hooks.py` | the tests run before a commit that changes a file they read |
+| `test_workflows.py` | every action is pinned to a commit, no token writes but the one of a release, every job has a time limit, a release waits for the checks of CI |
 
 ### Editor settings
 
@@ -316,17 +336,41 @@ Three places check the convention with the same tool, `tools/commit_msg.py`: the
 
 [CHANGELOG.md](./CHANGELOG.md) records changes to the repository itself — layout, tooling, conventions. Add a line under `Unreleased` when you change one of those. Solved problems go to the tracker, not to the changelog.
 
-To make a release:
+The file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and its form is checked by a hook, by `make changelog` and by a test:
 
-1. Move the `Unreleased` entries into a new section `## [X.Y.Z] - YYYY-MM-DD` and add its link at the bottom of the file.
-2. Set the same `version` in `pyproject.toml` and run `uv lock`.
-3. Commit as `🚀 chore(release): X.Y.Z`, tag the commit `vX.Y.Z` and push both.
-4. Publish a GitHub release for the tag with the notes of that section.
+- `## [Unreleased]` first, then one section per release, the newest first: `## [X.Y.Z] - YYYY-MM-DD`
+- the changes of a section under `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed` or `Security`
+- a link reference for each section at the bottom of the file: `[Unreleased]` compares the last tag with `HEAD`, and a version compares its tag with the one before
+- the changes made before the first release close the file, grouped by date under `## YYYY-MM-DD`
+
+### Make a release
+
+A release is a pull request like any other change, then a tag on its merge commit:
+
+1. On a branch `chore/release-X.Y.Z`: in `CHANGELOG.md`, rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD`, add a new empty `## [Unreleased]`, and update the links at the bottom.
+2. Set `version = "X.Y.Z"` in `pyproject.toml` and run `uv lock`, then commit the three files: `🚀 chore(release): X.Y.Z`.
+3. Open the pull request and merge it once CI is green.
+4. Tag the merge commit on `main` and push the tag:
+
+   ```bash
+   git switch main && git pull
+   git log -1                             # the merge commit of the release, and nothing after it
+   make release-check VERSION=X.Y.Z       # the version and its notes, committed, on main
+   make notes VERSION=X.Y.Z               # what the release will say
+   git tag -s vX.Y.Z -m "LeetCode X.Y.Z"
+   git push origin vX.Y.Z
+   ```
+
+5. The **Release** workflow first runs the jobs of **CI** on the tagged commit. When they pass, it runs `make release-check` again and publishes a GitHub release with the section of the changelog as its notes.
+
+Run `make release-check` before `git tag`: it says whether `pyproject.toml` is at that version, whether `CHANGELOG.md` has its notes, and whether HEAD is a commit of `main`. It reads the two files in the folder, and a tag names HEAD, so it first refuses when one of them has a change that is not committed. A tag on the wrong commit stays, and the fix gets the next patch version. The same holds when a check of the release run fails: nothing is published, and the next version carries the fix.
 
 ## 🩹 Troubleshooting
 
 | Symptom | Cause and fix |
 | --- | --- |
+| `make release-check` answers `✗ pyproject.toml or CHANGELOG.md has changes that are not committed` | The target reads the two files in the folder, and a tag names HEAD. Commit them on the branch of the release, merge it, then run the target again on `main`. |
+| The **Links** workflow fails on a page that opens in a browser | The site refuses automated clients. Add its address to `exclude` in `.lychee.toml`, with a comment that says why. |
 | `make: command not found` | `make` is not installed. Use the commands without it from the [Command Reference](#-command-reference). |
 | The commit stops with `does not follow Conventional Commits` | The message misses the form `<emoji> <type>(<scope>): <summary>`, see [Commit Messages](#-commit-messages). Your text is kept in `.git/COMMIT_EDITMSG`: `git commit -e -F .git/COMMIT_EDITMSG` opens it again. |
 | CI fails on **Commit messages of the branch** | A commit of the branch has a message outside the convention, made with `--no-verify` or before the hook was installed. Reword it (`git commit --amend` for the last one, `git rebase -i origin/main` for an older one) and push again with `--force-with-lease`. |
