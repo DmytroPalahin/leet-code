@@ -66,23 +66,24 @@ You need [git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv
 ```bash
 git clone https://github.com/DmytroPalahin/leet-code.git
 cd leet-code
-make install
+make setup
 ```
 
 Without `make`: `uv sync`, then `uv run pre-commit install`.
 
 ## 📚 Usage
 
-Every task has a short `make` target and a plain `uv` command.
+Every task has a short `make` target and a command without it.
 
-| Task | make | uv |
+| Task | make | Without make |
 | --- | --- | --- |
 | Run one solution with its tests | `make run FILE=<path>` | `uv run python <path>` |
 | Run all tests | `make test` | `uv run pytest` |
-| Run the tests with the coverage report | `make cov` | `uv run pytest --cov` |
+| Run the tests with the coverage report | `make coverage` | `uv run pytest --cov` |
 | Run the tests of one topic | `make test ARGS=src/leet_code/stack` | `uv run pytest src/leet_code/stack` |
 | Auto-fix lint issues and format | `make fix` | `uv run ruff check --fix`<br>`uv run ruff format` |
-| Check formatting, lint rules and types | `make lint` | `uv run ruff format --check`<br>`uv run ruff check`<br>`uv run ty check` |
+| Run every hook on every file, except the tests | `make lint` | `SKIP=pytest uv run pre-commit run --all-files` |
+| Check the commit messages of the branch | `make commits` | `uv run python -m tools.commit_msg --range origin/main..HEAD` |
 | Run everything CI runs | `make check` | see [CONTRIBUTING.md](./CONTRIBUTING.md#-command-reference) |
 
 `make help` lists every target. The full command reference, with a step-by-step start for newcomers, is in [CONTRIBUTING.md](./CONTRIBUTING.md).
@@ -97,12 +98,15 @@ leet-code/
 │   ├── stack/
 │   ├── binary_search/
 │   └── ...
+├── tools/                        # the checks of the repository (commit messages)
+├── tests/                        # the tests of the repository itself, not of the solutions
 ├── notebooks/                    # scratch notebooks for experiments
 ├── roadmap/                      # roadmap screenshots, one per topic
 ├── .github/
-│   ├── workflows/ci.yml          # lint, hooks and tests on every push
-│   └── dependabot.yml            # weekly dependency updates
+│   ├── workflows/ci.yml          # the hooks, the commit messages and the tests, on every push
+│   └── dependabot.yml            # dependency updates, twice a month
 ├── .pre-commit-config.yaml       # checks that run before every commit
+├── .markdownlint-cli2.yaml       # rules of the Markdown files
 ├── .editorconfig                 # how the editor writes each type of file
 ├── .gitattributes                # line endings, binary files, diff settings
 ├── .gitignore                    # what git leaves out of the repository
@@ -121,6 +125,7 @@ leet-code/
 - **File anatomy:** problem statement as a comment → `Solution` class → `TestSolution` test class → `unittest.main()` guard.
 - **Naming:** LeetCode's `camelCase` method names are rewritten in `snake_case`.
 - **Tests:** a table of cases with one `subTest` per case, covering the LeetCode examples and the edge cases.
+- **Commits:** `<emoji> <type>(<scope>): <summary>`, for example `✨ feat(stack): add 155 min stack`.
 
 The full template and the testing guidelines are in [CONTRIBUTING.md](./CONTRIBUTING.md).
 
@@ -132,9 +137,9 @@ The full template and the testing guidelines are in [CONTRIBUTING.md](./CONTRIBU
 | [Ruff](https://docs.astral.sh/ruff/) | Linter and formatter |
 | [ty](https://docs.astral.sh/ty/) | Type checker |
 | [pytest](https://docs.pytest.org/) | Test runner, with coverage on request (collects the `unittest` classes inside each solution) |
-| [pre-commit](https://pre-commit.com/) | Runs the file checks, Ruff and the lock-file check before every commit |
-| [GitHub Actions](./.github/workflows/ci.yml) | Runs the linter, the type checker, the hooks and the tests on every push and pull request |
-| [Dependabot](./.github/dependabot.yml) | Opens weekly pull requests that update the packages, the actions and the hooks |
+| [pre-commit](https://pre-commit.com/) | Runs the file checks, Ruff, ty, the tests, markdownlint, actionlint and zizmor before every commit, and checks its message |
+| [GitHub Actions](./.github/workflows/ci.yml) | Runs the hooks on every file, the check of the commit messages and the tests on every push and pull request |
+| [Dependabot](./.github/dependabot.yml) | Opens pull requests twice a month that update the actions, the packages and the hooks |
 | [make](./Makefile) | Short names for the everyday commands |
 
 ## 🤝 Contributing

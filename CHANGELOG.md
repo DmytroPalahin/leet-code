@@ -12,15 +12,26 @@ Changes made before the first release are grouped by date.
 ### Added
 
 - `.editorconfig`, the file of my template: the editor writes every text file in UTF-8 with `LF` line endings, one final newline and no space at the end of a line, and indents each file type as the repository does (a tab in the `Makefile`, two spaces in YAML, JSON and Markdown, four in Python and TOML). Its `leet-code` section sets the line length of the Python code to 88, the value of Ruff.
-- Type checking with [ty](https://docs.astral.sh/ty/): `make lint` and CI run `ty check`, with three rules that ty leaves off by default (a name assigned only in some branches, a bare `list` or `dict` in an annotation, a `# ty: ignore` without the name of its rule).
+- Type checking with [ty](https://docs.astral.sh/ty/): a hook and CI run `ty check`, with three rules that ty leaves off by default (a name assigned only in some branches, a bare `list` or `dict` in an annotation, a `# ty: ignore` without the name of its rule).
+- A check of the commit messages, `tools/commit_msg.py`: a `commit-msg` hook reads the message of a commit, `make commits` the commits a branch adds to `main`, and CI runs it on every pull request.
+- Hooks: ty, the tests (when a commit changes a file they read), markdownlint, actionlint with shellcheck, zizmor, `check-json` and `mixed-line-ending`.
+- `tests/`, the tests of the repository itself: the check of the commit messages, the `Makefile` (every `make <target>` of a document or a workflow exists) and the hooks. The tests of a solution stay in its file.
 
 ### Changed
 
+- **Commit messages** follow Conventional Commits with an emoji in front: `<emoji> <type>(<scope>): <summary>`, for example `✨ feat(stack): add 155 min stack`. They were `<emoji> <summary>`. The history is not rewritten.
+- **Makefile**: the targets of my other repositories. `make setup` replaces the target `install`, `make lint` runs every hook on every file (it ran Ruff alone, and a target `hooks` ran the hooks), `make coverage` replaces the target `cov`, and `make check` is `lint`, `commits` and `test`. The target `format` is gone: `make fix` formats too.
+- **CI**: the Lint job runs `make lint` and `make commits`, the Test job `make coverage`. Ruff ran twice in the Lint job, once directly and once as a hook.
+- **Dependabot** runs on the 1st and the 15th of each month instead of every Monday, waits a week after a release for the actions too, and writes `👷 build(deps): …`.
 - `pyproject.toml` follows the new version of my uv template: 37 Ruff rule groups instead of 16 (among them `ANN`, `PT`, `RET`, `N`, `PTH` and `TRY`) and 5 ignored rules instead of 27, the native `[tool.pytest]` table of pytest 9 with `strict = true`, `uv_build` as the build backend, and `requires-python = ">=3.12"` (the interpreter is still pinned by `.python-version`). No solution changes: their tests are `unittest` classes by design, so `PT009`, `PT027` and `RET505` join the rules ignored in the solution files.
-- Coverage is measured on request: `make test` runs the tests alone, `make cov` adds the coverage table and the HTML report, and CI runs `make cov`. A debugger started on a test in the editor now stops at its breakpoints.
+- Coverage is measured on request: `make test` runs the tests alone, `make coverage` adds the coverage table, and CI runs `make coverage`. A debugger started on a test in the editor now stops at its breakpoints.
 - Every warning raised during the tests is an error; the one of the anyio plugin, which comes with Jupyter, is silenced by name.
 - `ruff check` only reports unless `--fix` is given: `make fix` and the hook pass it.
 - `.gitignore` and `.gitattributes` are the current versions of my templates. `.gitignore` gains rules for databases, R, more credential files, the cache of the link checker and the worktrees of Claude Code; `.gitattributes` gains file types (`makefile`, `Containerfile`, R, `.ini`, two Excel formats) and optional blocks that stay commented. No tracked file becomes ignored, and none is stored differently.
+
+### Removed
+
+- The hooks `debug-statements` and `uv-lock`. Ruff reports a forgotten `breakpoint()` (rule group `T10`), and every hook that starts with `uv run` stops a commit whose `uv.lock` is out of date.
 
 ## [0.1.0] - 2026-11-29
 
