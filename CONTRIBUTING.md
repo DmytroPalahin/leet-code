@@ -20,7 +20,7 @@ You need two programs:
 - [git](https://git-scm.com/downloads)
 - [uv](https://docs.astral.sh/uv/getting-started/installation/) — it downloads the right Python (3.12) and every tool the project uses, so nothing else has to be installed by hand
 
-`make` is optional. It is preinstalled on macOS and Linux and only gives shorter names to the `uv` commands. Every `make` target has a `uv` equivalent, so on Windows, or when you simply prefer it, use the second list.
+`make` is optional. It is preinstalled on macOS and Linux and only gives shorter names to the commands. Every `make` target has an equivalent without it, so on Windows, or when you simply prefer it, use the second list.
 
 ### With make
 
@@ -30,9 +30,9 @@ git clone https://github.com/DmytroPalahin/leet-code.git
 cd leet-code
 
 # 2. create the environment and install the git hooks
-make install
+make setup
 
-# 3. make sure everything works: formatting, linter, types, hooks, tests
+# 3. make sure everything works: the hooks on every file, the commit messages, the tests
 make check
 
 # 4. run one solution together with its tests
@@ -54,12 +54,10 @@ cd leet-code
 uv sync
 uv run pre-commit install
 
-# 3. make sure everything works: formatting, linter, types, hooks, tests
-uv run ruff format --check
-uv run ruff check
-uv run ty check
+# 3. make sure everything works: the hooks on every file (the tests are one of them),
+#    then the commit messages of the branch
 uv run pre-commit run --all-files
-uv run pytest
+uv run python -m tools.commit_msg --range origin/main..HEAD
 
 # 4. run one solution together with its tests
 uv run python src/leet_code/arrays_and_hashing/1-easy-two-sum.py
@@ -67,30 +65,34 @@ uv run python src/leet_code/arrays_and_hashing/1-easy-two-sum.py
 # 5. after you change something: fix what can be fixed automatically, then check again
 uv run ruff check --fix
 uv run ruff format
-uv run pytest
+uv run pre-commit run --all-files
 ```
 
 There is no environment to activate: `uv run <command>` runs the command inside the project environment (`.venv/`) and first makes sure that environment matches `uv.lock`.
+
+The first run of the hooks takes a few minutes: pre-commit builds an environment for each of them, and downloads Node (for markdownlint) and Go (for actionlint) when the machine has none. The next runs reuse them.
 
 ## 🧰 Command Reference
 
 Run `make help` to print the list of targets.
 
-### The same task with make and with uv
+### The same task with and without make
 
-| Task | make | uv |
+| Task | make | Without make |
 | --- | --- | --- |
-| Create or refresh the environment, install the git hooks | `make install` | `uv sync`<br>`uv run pre-commit install` |
-| Upgrade every locked dependency | `make update` | `uv lock --upgrade`<br>`uv sync` |
-| Format the code | `make format` | `uv run ruff format` |
-| Auto-fix lint issues, then format | `make fix` | `uv run ruff check --fix`<br>`uv run ruff format` |
-| Check formatting, lint rules and types, change nothing | `make lint` | `uv run ruff format --check`<br>`uv run ruff check`<br>`uv run ty check` |
-| Run every pre-commit hook on every file | `make hooks` | `uv run pre-commit run --all-files` |
+| Create or refresh the environment, install the git hooks | `make setup` | `uv sync --locked`<br>`uv run pre-commit install --install-hooks` |
+| Run one solution together with its tests | `make run FILE=<path>` | `uv run python <path>` |
+| Apply the safe fixes of Ruff, then format | `make fix` | `uv run ruff check --fix`<br>`uv run ruff format` |
+| Run every hook on every file, except the tests | `make lint` | `SKIP=pytest uv run pre-commit run --all-files` |
+| Check the commit messages the branch adds to `main` | `make commits` | `uv run python -m tools.commit_msg --range origin/main..HEAD` |
 | Run all tests | `make test` | `uv run pytest` |
 | Run the tests of one topic or one file | `make test ARGS=src/leet_code/stack` | `uv run pytest src/leet_code/stack` |
-| Run the tests with the coverage table, and write the HTML report to `htmlcov/` | `make cov` | `uv run pytest --cov --cov-report=term --cov-report=html` |
-| Run one solution together with its tests | `make run FILE=<path>` | `uv run python <path>` |
-| Run everything CI runs | `make check` | the `lint`, `hooks` and `test` commands, one after another |
+| Run the tests with the coverage table | `make coverage` | `uv run pytest --cov` |
+| The same, with the HTML report in `htmlcov/` | `make coverage COVERAGE_ARGS=--cov-report=html` | `uv run pytest --cov --cov-report=html` |
+| Run everything CI runs | `make check` | the `lint`, `commits` and `test` commands, one after another |
+| Update the hooks and the locked dependencies | `make update` | `uv run pre-commit autoupdate`<br>`uv lock --upgrade` |
+
+One hook alone, on every file: `uv run pre-commit run <hook> --all-files`, for example `ruff-check`, `ty` or `markdownlint-cli2`.
 
 ### Only with make
 
@@ -115,7 +117,7 @@ These manage the project itself, so they have no `make` target.
 | `uv sync --locked` | Installs exactly what `uv.lock` says and fails when the lock file is outdated. CI runs in this mode. |
 | `uv tree --depth 1` | Shows the direct dependencies with their installed versions. |
 | `uv tree --outdated --depth 1` | The same, marking the packages that have a newer release. |
-| `uv run <command>` | Runs any command in the project environment: `uv run python`, `uv run jupyter lab`, `uv run pre-commit run ruff-check --all-files`. |
+| `uv run <command>` | Runs any command in the project environment: `uv run python`, `uv run jupyter lab`, `uv run ty check`. |
 | `uv python list` | Lists the Python versions uv can see or install. |
 
 ## ➕ Adding a Problem
@@ -202,13 +204,13 @@ LeetCode's `camelCase` method names are written in `snake_case`. When the proble
 
 - **Name the test after what it tests:** `test_<method_name>`, with a suffix for a special scenario.
 - **One table of cases, one `subTest` per case.** A plain list of `assertEqual` calls stops at the first failure and hides the rest; `subTest` reports every failing case together with its input.
-- **Cover more than the LeetCode examples:** empty or single-element input, duplicates, negative numbers, the boundaries from the constraints, and every branch of the solution. The coverage table of `make cov` lists the lines no test reaches.
+- **Cover more than the LeetCode examples:** empty or single-element input, duplicates, negative numbers, the boundaries from the constraints, and every branch of the solution. The coverage table of `make coverage` lists the lines no test reaches.
 - **Do not assert an order the problem does not promise.** When "any order" is accepted, compare with `assertCountEqual` or sort both sides first.
 - **Test the error path** with `assertRaises` when the solution raises.
 - **Several implementations, one table:** when a file keeps a brute-force and an optimal version, loop over both with the same cases.
 - **No code at module level** besides imports and constants: prints and demo calls run on import, so they also run under pytest.
 
-pytest collects the `unittest` classes from every file under `src/`, so there is no separate `tests/` folder.
+pytest collects the `unittest` classes from every file under `src/`: the tests of a solution never go to `tests/`, which holds [the tests of the repository](#the-tests-of-the-repository).
 
 ## 🤖 Automation
 
@@ -217,34 +219,43 @@ The same checks run in three places, each one a safety net for the previous.
 | When | What runs | Configured in |
 | --- | --- | --- |
 | Before every commit, on the staged files | the pre-commit hooks | [.pre-commit-config.yaml](./.pre-commit-config.yaml) |
-| On every push to `main` and every pull request | CI: the **Lint** job (`make lint`, `make hooks`) and the **Test** job (`make cov`, plus the coverage table in the run summary) | [.github/workflows/ci.yml](./.github/workflows/ci.yml) |
-| Every Monday | Dependabot opens pull requests with updates: Python packages, GitHub Actions, hook versions | [.github/dependabot.yml](./.github/dependabot.yml) |
+| When the message of a commit is saved | the `commit-msg` hook | [.pre-commit-config.yaml](./.pre-commit-config.yaml) |
+| On every push to `main` and every pull request | CI: the **Lint** job (`make lint`, then `make commits`) and the **Test** job (`make coverage`, with the coverage table in the summary of the run) | [.github/workflows/ci.yml](./.github/workflows/ci.yml) |
+| On the 1st and the 15th of each month | Dependabot opens pull requests with updates: GitHub Actions, Python packages, hook versions | [.github/dependabot.yml](./.github/dependabot.yml) |
 
 ### The pre-commit hooks
 
 | Hook | What it does |
 | --- | --- |
-| `trailing-whitespace`, `end-of-file-fixer` | Remove spaces at the end of lines and make every file end with one newline. |
+| `check-yaml`, `check-toml`, `check-json` | Stop a commit with a broken YAML, TOML or JSON file. |
 | `check-merge-conflict`, `check-case-conflict` | Stop a commit that contains conflict markers or two file names that differ only by letter case. |
-| `check-toml`, `check-yaml` | Stop a commit with a broken TOML or YAML file. |
-| `check-added-large-files` | Stops a commit that adds a file larger than 500 KB. |
-| `debug-statements` | Stops a commit with a forgotten `breakpoint()` or debugger import. |
+| `check-added-large-files` | Stops a commit when a tracked file is larger than 1 MB. |
 | `detect-private-key` | Stops a commit that contains a private key. |
-| `check-github-workflows`, `check-dependabot` | Validate the files in `.github/` against the official schemas. |
-| `ruff-check`, `ruff-format` | Lint with auto-fix and format the Python files and notebooks. |
-| `uv-lock` | Keeps `uv.lock` in step with `pyproject.toml`. |
+| `end-of-file-fixer`, `trailing-whitespace`, `mixed-line-ending` | Make every file end with one newline, remove the spaces at the end of lines and turn `CRLF` line endings into `LF`. |
+| `markdownlint-cli2` | Checks the Markdown files with the rules of [.markdownlint-cli2.yaml](./.markdownlint-cli2.yaml). |
+| `check-github-workflows`, `check-dependabot` | Validate the files in `.github/` against the schemas of GitHub. |
+| `actionlint` | Reads the workflows: their syntax, their expressions and, with shellcheck, the shell of their `run` steps. |
+| `zizmor` | Looks for what a run of a workflow could be made to do: an action called by tag, a token with too many rights, an expression that injects a command. |
+| `ruff-check`, `ruff-format` | Lint with the safe fixes applied, and format the Python files and the notebooks. |
+| `ty` | Checks the types. |
+| `pytest` | Runs the tests when a commit changes a file they read: a solution, a tool, a workflow, the `Makefile`, a document. |
+| `commit-msg` | Checks the message of the commit, see [Commit Messages](#-commit-messages). |
 
-Ruff and uv run from the project environment, so a commit, `make`, and CI all use the one version pinned in `uv.lock`.
+Ruff, ty, pytest, zizmor and shellcheck run from the project environment, so a commit, `make`, the editor and CI all use the one version pinned in `uv.lock`.
 
 Good to know:
 
 - When a hook fails or changes a file, the commit is not created. Look at the output, stage the changed files again and repeat the commit.
-- A plain `uv run ruff check` only reports, as `make lint` and CI do. `--fix` applies the safe fixes: `make fix` and the hook pass it.
+- A plain `uv run ruff check` only reports. `--fix` applies the safe fixes: `make fix` and the hook pass it.
 - `uv run ty check` checks the types with the rules of `pyproject.toml`; the editor reads the same table.
 - Every warning raised during the tests is an error (`filterwarnings` in `pyproject.toml`). A warning of a third-party package is silenced there by name, one line each.
 - Unused imports are reported but never removed automatically (`unfixable = ["F401"]`); delete them by hand.
-- To skip one hook once: `SKIP=ruff-check git commit -m "..."`. To skip all of them: `git commit --no-verify`. CI still runs them.
+- To skip one hook once: `SKIP=ruff-check git commit -m "..."`. To skip all of them: `git commit --no-verify`. CI still runs them, and reads the commit messages of the branch.
 - The actions in the workflow are pinned to a full commit hash, with the version in a comment. Dependabot updates both.
+
+### The tests of the repository
+
+`tests/` holds the tests of the repository itself, not of the solutions: the check of the commit messages (`tools/commit_msg.py`), the `Makefile` (every target has a line of help, and every `make <target>` written in a document or a workflow exists) and the hooks (the tests run before a commit that changes a file they read). `make test` runs them together with the tests of the solutions.
 
 ### Editor settings
 
@@ -265,28 +276,41 @@ VS Code reads the file through the [EditorConfig extension](https://marketplace.
 ## 📦 Dependencies
 
 - Add or remove packages with `uv add` and `uv remove`; never edit `uv.lock` by hand.
-- Commit `pyproject.toml` and `uv.lock` together. CI installs with `uv sync --locked` and fails when they disagree.
-- Dependabot proposes updates once a week, one pull request per group (Python packages, actions, hooks), a week after a release at the earliest. Merge it when CI is green.
+- Commit `pyproject.toml` and `uv.lock` together. CI runs uv in locked mode and fails when they disagree.
+- Dependabot proposes updates on the 1st and the 15th of each month, one pull request per group (GitHub Actions, Python packages, hooks), a week after a release at the earliest. Its commits follow the convention below: `👷 build(deps): …`. Merge the pull request when CI is green.
 - To update right now, without waiting for Dependabot: `make update`, then `make check`.
 
 ## 💬 Commit Messages
 
-A commit subject starts with one emoji for the type of the change, followed by a short imperative summary.
+A commit message follows [Conventional Commits](https://www.conventionalcommits.org/), with one emoji in front of the type:
+
+```text
+<emoji> <type>(<scope>): <summary>
+```
 
 | Emoji | Type | Use it for | Example |
 | --- | --- | --- | --- |
-| ✨ | feat | a new solution | `✨ add 206 reverse linked list` |
-| 🐛 | fix | a wrong answer or a bug | `🐛 handle duplicates in 15 3sum` |
-| ⚡ | perf | a faster or lighter solution, same result | `⚡ solve 1 two sum in one pass` |
-| ♻️ | refactor | restructured code, same behaviour | `♻️ rewrite 150 with match` |
-| ✅ | test | tests only | `✅ add edge cases for 704` |
-| 📝 | docs | README, tracker, changelog, this file | `📝 update tracker` |
-| 🎨 | style | formatting, no change of logic | `🎨 format stack solutions` |
-| 👷 | ci, build | workflows, tooling, dependencies | `👷 add dependabot` |
-| 🔧 | chore | configuration and housekeeping | `🔧 tune ruff rules` |
-| 🚀 | release | a release commit | `🚀 release 0.1.0` |
+| ✨ | `feat` | a new solution, a new tool or setting | `✨ feat(linked_list): add 206 reverse linked list` |
+| 🐛 | `fix` | a wrong answer or a bug | `🐛 fix(two_pointers): handle duplicates in 15 3sum` |
+| ⚡ | `perf` | a faster or lighter solution, same result | `⚡ perf(arrays_and_hashing): solve 1 two sum in one pass` |
+| ♻️ | `refactor` | restructured code, same behaviour | `♻️ refactor(stack): rewrite 150 with match` |
+| ✅ | `test` | tests only | `✅ test(binary_search): add edge cases for 704` |
+| 📝 | `docs` | README, tracker, changelog, this file | `📝 docs(tracker): add the problems of the week` |
+| 🎨 | `style` | formatting, no change of logic | `🎨 style(stack): format the solutions` |
+| 👷 | `ci`, `build` | workflows, hooks, tooling, dependencies | `👷 build(deps): bump ruff from 0.17.6 to 0.18.0` |
+| 🔧 | `chore` | configuration and housekeeping | `🔧 chore(git): update the .gitignore` |
+| 🚀 | `chore(release)` | a release commit | `🚀 chore(release): 0.2.0` |
+| ⏪ | `revert` | a revert | `⏪ revert: drop the one-pass 1 two sum` |
 
-One emoji per commit, the same emoji for the same type every time.
+- **Emoji**: one per commit, the same emoji for the same type every time. The check does not require it.
+- **Scope**: optional. For a solution, the folder of its topic (`stack`, `binary_search`); otherwise the part of the repository (`deps`, `hooks`, `git`, `readme`, `tracker`, `release`).
+- **Summary**: imperative and lower case, without a final period. The first line has 100 characters at most, and the line after it is empty.
+- **Breaking change**: `!` after the type or the scope, and 💥 after the emoji: `✨💥 feat(layout)!: rename the folders of the topics`.
+- One topic per commit: a commit that needs "and" in its summary is two commits.
+
+The messages git writes itself pass as they are: a merge, a revert, `fixup!` and `squash!`.
+
+Three places check the convention with the same tool, `tools/commit_msg.py`: the `commit-msg` hook when a commit is made, `make commits` for the commits a branch adds to `main`, and the Lint job of CI. The commits made before the convention are not rewritten: the check never reads them.
 
 ## 📓 Changelog
 
@@ -296,14 +320,17 @@ To make a release:
 
 1. Move the `Unreleased` entries into a new section `## [X.Y.Z] - YYYY-MM-DD` and add its link at the bottom of the file.
 2. Set the same `version` in `pyproject.toml` and run `uv lock`.
-3. Commit as `🚀 release X.Y.Z`, tag the commit `vX.Y.Z` and push both.
+3. Commit as `🚀 chore(release): X.Y.Z`, tag the commit `vX.Y.Z` and push both.
 4. Publish a GitHub release for the tag with the notes of that section.
 
 ## 🩹 Troubleshooting
 
 | Symptom | Cause and fix |
 | --- | --- |
-| `make: command not found` | `make` is not installed. Use the `uv` commands from the [Command Reference](#-command-reference). |
+| `make: command not found` | `make` is not installed. Use the commands without it from the [Command Reference](#-command-reference). |
+| The commit stops with `does not follow Conventional Commits` | The message misses the form `<emoji> <type>(<scope>): <summary>`, see [Commit Messages](#-commit-messages). Your text is kept in `.git/COMMIT_EDITMSG`: `git commit -e -F .git/COMMIT_EDITMSG` opens it again. |
+| CI fails on **Commit messages of the branch** | A commit of the branch has a message outside the convention, made with `--no-verify` or before the hook was installed. Reword it (`git commit --amend` for the last one, `git rebase -i origin/main` for an older one) and push again with `--force-with-lease`. |
+| The first commit after `make setup` takes minutes | pre-commit is building the environments of the hooks, and downloads Node and Go when the machine has none. It happens once. |
 | The commit stops with `files were modified by this hook` | A hook fixed something for you. Run `git add -u` and commit again. |
 | CI or `uv sync --locked` says the lock file needs to be updated | `pyproject.toml` changed without `uv.lock`. Run `uv lock` and commit both files. |
 | `ruff check` reports `F401 imported but unused` and does not fix it | By design, see [Automation](#-automation). Delete the import by hand. |
@@ -319,7 +346,7 @@ To make a release:
 
 ```bash
 rm -rf .venv   # 1. delete the environment
-uv sync        # 2. create it again from uv.lock (or: make install)
+uv sync        # 2. create it again from uv.lock (or: make setup)
 ```
 
 The environment does not have to live in the repository. To keep it in any other folder, create it there and leave a link named `.venv` in the repository; uv, the git hooks and every `make` target follow the link:
