@@ -9,6 +9,17 @@ Changes made before the first release are grouped by date.
 
 ## [Unreleased]
 
+### Added
+
+- Type checking with [ty](https://docs.astral.sh/ty/): `make lint` and CI run `ty check`, with three rules that ty leaves off by default (a name assigned only in some branches, a bare `list` or `dict` in an annotation, a `# ty: ignore` without the name of its rule).
+
+### Changed
+
+- `pyproject.toml` follows the new version of my uv template: 37 Ruff rule groups instead of 16 (among them `ANN`, `PT`, `RET`, `N`, `PTH` and `TRY`) and 5 ignored rules instead of 27, the native `[tool.pytest]` table of pytest 9 with `strict = true`, `uv_build` as the build backend, and `requires-python = ">=3.12"` (the interpreter is still pinned by `.python-version`). No solution changes: their tests are `unittest` classes by design, so `PT009`, `PT027` and `RET505` join the rules ignored in the solution files.
+- Coverage is measured on request: `make test` runs the tests alone, `make cov` adds the coverage table and the HTML report, and CI runs `make cov`. A debugger started on a test in the editor now stops at its breakpoints.
+- Every warning raised during the tests is an error; the one of the anyio plugin, which comes with Jupyter, is silenced by name.
+- `ruff check` only reports unless `--fix` is given: `make fix` and the hook pass it.
+
 ## [0.1.0] - 2026-11-29
 
 ### Added

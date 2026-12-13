@@ -26,19 +26,20 @@ fix: ## Auto-fix lint issues, then format (what is left is printed)
 	uv run ruff check --fix --exit-zero
 	uv run ruff format
 
-lint: ## Check formatting and lint rules without changing files
+lint: ## Check formatting, lint rules and types without changing files
 	uv run ruff format --check
 	uv run ruff check --no-fix
+	uv run ty check
 
 hooks: ## Run every pre-commit hook on every file
 	uv run pre-commit run --all-files --show-diff-on-failure
 
 # --- tests --------------------------------------------------------------------
-test: ## Run the tests with the coverage report (ARGS=<path> to narrow down)
+test: ## Run the tests (ARGS=<path> to narrow down)
 	uv run pytest $(ARGS)
 
-cov: ## Run the tests and write the HTML coverage report to htmlcov/
-	uv run pytest --cov-report=html
+cov: ## Run the tests with the coverage table, and write the HTML report to htmlcov/
+	uv run pytest --cov --cov-report=term --cov-report=html
 	@echo "report: htmlcov/index.html"
 
 run: ## Run one solution with its tests: make run FILE=<path>

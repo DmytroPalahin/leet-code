@@ -3,7 +3,9 @@ name = "leet-code"
 version = "0.1.0"
 description = "LeetCode solutions in Python"
 readme = "README.md"
-requires-python = ">=3.12,<3.13"
+# a lower bound only: the exact interpreter is pinned by .python-version;
+# ty reads its target version here, ruff's target-version below must match
+requires-python = ">=3.12"
 dependencies = [
     "ipykernel>=7.3.0",
     "jupyter>=1.1.1",
@@ -12,65 +14,51 @@ dependencies = [
 ]
 
 [dependency-groups]
+# the editor uses these same locked versions of ruff and ty
+# (VS Code extensions: importStrategy = "fromEnvironment", the default)
 dev = [
     "ipykernel>=7.3.0",
     "jupyter>=1.1.1",
-    "pre-commit>=4.0",
-    "pytest>=8.0",
-    "pytest-cov>=5.0",
-    "ruff>=0.12",
+    "pre-commit>=4.7",
+    "pytest>=9.0",
+    "pytest-cov>=7.0",
+    "ruff>=0.17",
+    "ty>=1.1",
 ]
 
 [build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
+# uv's own backend: src/<package_name>/ layout, no extra configuration
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
 
-[tool.setuptools.packages.find]
-where = ["src"]
 
+# The same ruff rules live in three places; change all three together:
+#   - this file, [tool.ruff]               -> terminal and CI
+#   - VS Code settings.json, ruff.configuration (editorOnly) -> the editor
+#   - ~/.config/ruff/ruff.toml              -> terminal outside a project
 
 # -----------------------------------------------------------------------------
 # ruff general configuration
 # -----------------------------------------------------------------------------
 [tool.ruff]
+# the same as requires-python; written out so that all three configs agree
 target-version = "py312"
 line-length = 88
 
-# apply safe automatic fixes when running `ruff check`
-# CI and `make lint` pass `--no-fix` so that they only report
-fix = true
-
-# do not apply potentially unsafe fixes automatically
-unsafe-fixes = false
-
-# display information about applied fixes
-show-fixes = true
-
-# respect exclusions defined in .gitignore
-respect-gitignore = true
-
-# exclude a path even when it is passed directly to ruff
+# skip excluded files even when a tool passes them by name (editor, pre-commit)
 force-exclude = true
 
-# detailed terminal output
-output-format = "full"
+# roots of first-party code, for import sorting (relative to the project root)
+src = [
+    "scripts",
+    "src",
+    "tests",
+]
 
-# tell ruff where the project's python modules are located; the same list as
-# the ruff settings of the editor, so both sort the imports the same way
-src = ["scripts", "src", "tests"]
-
-# additional paths excluded from linting and formatting
+# ruff already excludes .git, .venv, caches, dist and .ipynb_checkpoints
 extend-exclude = [
     ".conda",
-    ".venv",
-    "__pycache__",
-    ".git",
-    ".pytest_cache",
-    ".ruff_cache",
-    ".mypy_cache",
-    ".ipynb_checkpoints",
     "build",
-    "dist",
     "*.egg-info",
 ]
 
@@ -79,13 +67,8 @@ extend-exclude = [
 # ruff formatter
 # -----------------------------------------------------------------------------
 [tool.ruff.format]
-quote-style = "double"
-indent-style = "space"
-line-ending = "auto"
-
 # format python examples contained inside docstrings
 docstring-code-format = true
-docstring-code-line-length = 88
 
 
 # -----------------------------------------------------------------------------
@@ -93,185 +76,210 @@ docstring-code-line-length = 88
 # -----------------------------------------------------------------------------
 [tool.ruff.lint]
 select = [
-    "F",      # pyflakes: undefined names, unused imports, syntax errors
+    "F",      # pyflakes: undefined names, unused imports
     "E",      # pycodestyle errors
     "W",      # pycodestyle warnings
+    "B",      # flake8-bugbear: likely bugs
+    "ISC",    # flake8-implicit-str-concat: a missing comma between strings
+    "PL",     # pylint rules
+    "RUF",    # ruff-specific rules (RUF100: unused noqa)
+    "BLE",    # flake8-blind-except: no silent `except Exception`
+    "TRY",    # tryceratops: raise and log exceptions properly
+    "DTZ",    # flake8-datetimez: no naive datetimes
+    "LOG",    # flake8-logging: logging misuse
+    "G",      # flake8-logging-format: no f-strings in logging calls
+    "PGH",    # pygrep-hooks: no blanket `# noqa` / `# type: ignore`
+    "T10",    # flake8-debugger: no leftover breakpoint() / pdb
     "I",      # isort: import sorting
     "UP",     # pyupgrade: modern python syntax
-    "PL",     # pylint rules
-    "T20",    # flake8-print
-    "S",      # flake8-bandit: common security issues
-    "TC",     # flake8-type-checking
-    "RUF",    # ruff-specific rules
-    "B",      # flake8-bugbear
+    "N",      # pep8-naming
+    "A",      # flake8-builtins: no shadowing of builtins
     "SIM",    # flake8-simplify
-    "C90",    # mccabe complexity
     "C4",     # flake8-comprehensions
+    "RET",    # flake8-return
+    "PIE",    # flake8-pie: unnecessary code
+    "FLY",    # flynt: f-strings instead of static joins
+    "FURB",   # refurb: modern idioms
     "PERF",   # perflint performance rules
+    "C90",    # mccabe complexity
     "ARG",    # flake8-unused-arguments
+    "T20",    # flake8-print
+    "ANN",    # flake8-annotations: every function signature is typed
+    "TC",     # flake8-type-checking
+    "TID",    # flake8-tidy-imports
+    "ICN",    # flake8-import-conventions: np, pd, plt
+    "S",      # flake8-bandit: common security issues
+    "ASYNC",  # flake8-async: blocking calls in async code
+    "PT",     # flake8-pytest-style
+    "PTH",    # flake8-use-pathlib
+    "NPY",    # numpy-specific rules
 ]
 
 ignore = [
-    # project-specific ignores retained from your configuration
-    "PLR0913",  # too many function arguments
-    "F821",     # undefined name, useful to ignore in some notebook workflows
-    "E101",     # mixed spaces and tabs
-    "E203",     # whitespace before punctuation
-    "E204",     # whitespace after decorator
-    "E401",     # multiple imports on one line
-    "E501",     # line too long
-    "E701",     # multiple statements on one line
-    "PLE1206",  # logging call has too few arguments
-    "PLE1300",  # invalid format string in logging call
-    # rules that can conflict with ruff formatter
-    "W191",     # tab indentation
-    "E111",     # indentation not a multiple of four
-    "E114",     # comment indentation not a multiple of four
-    "E115",     # expected indented block comment
-    "E116",     # unexpected indentation comment
-    "E117",     # over-indented code
-    "D203",     # blank line required before class docstring
-    "D206",     # docstring tab indentation
-    "D300",     # triple single quotes
-    "Q000",     # bad quotes in inline string
-    "Q001",     # bad quotes in multiline string
-    "Q002",     # bad quotes in docstring
-    "Q003",     # avoidable escaped quote
-    "Q004",     # unnecessary escaped quote
-    "COM812",   # missing trailing comma
-    "COM819",   # prohibited trailing comma
-    "ISC002",   # multiline implicit string concatenation
+    "E501",     # line length is the formatter's job; long strings and URLs stay
+    "TRY003",   # a message built where the exception is raised is fine
+    "ANN401",   # Any is sometimes the honest annotation
+    "S603",     # fires on every subprocess call (false positives, per ruff docs)
+    "S607",     # "git" or "ffmpeg" by name; absolute paths are not portable
 ]
 
-# allow ruff to fix every selected rule unless explicitly disabled below
-fixable = ["ALL"]
-
-# do not automatically remove unused imports
-# this is useful in __init__.py files, notebooks, and files under development
-unfixable = ["F401"]
+# keep unused imports on save and on `ruff check --fix`;
+# useful in __init__.py files, notebooks, and files under development
+unfixable = [
+    "F401",
+]
 
 
 # -----------------------------------------------------------------------------
-# ruff mccabe complexity
+# ruff rule settings
 # -----------------------------------------------------------------------------
+[tool.ruff.lint.flake8-tidy-imports]
+# src layout: always `from package.module import x`
+ban-relative-imports = "all"
+
 [tool.ruff.lint.mccabe]
 max-complexity = 18
 
-
-# -----------------------------------------------------------------------------
-# ruff pylint settings
-# -----------------------------------------------------------------------------
 [tool.ruff.lint.pylint]
-max-args = 20
+max-args = 8
 max-branches = 15
 max-returns = 8
 max-statements = 60
 
-
-# -----------------------------------------------------------------------------
-# ruff import sorting
-# -----------------------------------------------------------------------------
 [tool.ruff.lint.isort]
 combine-as-imports = true
 force-sort-within-sections = true
-known-first-party = ["leet_code"]
-section-order = [
-    "future",
-    "standard-library",
-    "third-party",
-    "first-party",
-    "local-folder",
-]
 
 
 # -----------------------------------------------------------------------------
 # ruff per-file ignores
 # -----------------------------------------------------------------------------
 [tool.ruff.lint.per-file-ignores]
-# every solution file carries its own tests, so the ignores that the template
-# applies to `tests/` apply to the solution files here
-"src/leet_code/**/*.py" = [
+# patterns start with **/ so they match in all three configs,
+# whatever folder ruff treats as the root
+"**/tests/**/*.py" = [
+    "T201",     # print can help while debugging
+    "S101",     # assert is how tests check
+    "S108",     # temporary paths are acceptable in tests
+    "PLR2004",  # magic values are normal in assertions
+    "PLR0913",  # tests can take many fixtures
+    "ARG001",   # fixtures used only for their side effects
+    "ANN",      # test functions need no annotations
+]
+
+# every LeetCode solution file carries its own tests
+"**/leet_code/**/*.py" = [
     "T201",     # print is acceptable while working on a solution
     "S101",     # assert is expected in tests
     "S108",     # temporary paths are acceptable in tests
     "PLR2004",  # magic values are normal in puzzles and assertions
     "PLR0913",  # some problems define functions with many arguments
     "ARG001",   # a signature given by the problem may leave arguments unused
+    "ARG002",   # the same for methods of class Solution
+    "N802",     # method names given by LeetCode: isValidSudoku
+    "N803",     # argument names given by LeetCode: numCourses
+    "A002",     # argument names given by LeetCode can shadow builtins
+    "ANN",      # helper and test functions need no annotations
+    "PT009",    # the tests are unittest classes: assertEqual, not a bare assert
+    "PT027",    # the same for assertRaises
+    "RET505",   # an elif after a return stays as the solution was written
 ]
 
-"docs/**/*.py" = [
+"**/scripts/**/*.py" = [
+    "T201",   # command-line scripts print their output
+]
+
+"**/docs/**/*.py" = [
     "T201",
     "S101",
     "S108",
     "PLR2004",
     "PLR0913",
+    "ANN",
 ]
 
-"notebooks/**/*.py" = [
+"**/notebooks/**/*.py" = [
     "T201",     # print is normal in notebooks
     "S101",     # assert can be useful during exploration
-    "F821",     # notebook variables can be created in earlier cells
     "E402",     # imports do not always appear in the first cell
     "PLR2004",  # exploratory code frequently uses literal values
+    "N806",     # X, X_train: math and ML naming
+    "N816",     # X_train at the top level of a notebook
+    "ANN",      # exploratory functions need no annotations
 ]
 
 "*.ipynb" = [
     "T201",
     "S101",
-    "F821",
     "E402",
     "PLR2004",
+    "N806",
+    "N816",
+    "A004",     # `from IPython.display import display`, which ty needs
+    "ANN",
 ]
 
-"src/**/__init__.py" = [
-    "F401",     # re-exported imports are allowed
-]
-
-"setup.py" = [
-    "T201",
+"**/__init__.py" = [
+    "F401",   # re-exported imports are allowed
 ]
 
 
 # -----------------------------------------------------------------------------
-# pytest
+# ty: type checking, the same rules in the editor and in CI
 # -----------------------------------------------------------------------------
-[tool.pytest.ini_options]
-# tests live inside the solution files, so every file under src is a test module
+[tool.ty.terminal]
+# a warning in the editor also fails `ty check` in the terminal and CI
+error-on-warning = true
+
+# rules that ty leaves off by default; the editor reads this table too
+[tool.ty.rules]
+# a name that is assigned only in some branches (NameError at runtime)
+possibly-unresolved-reference = "error"
+# bare `list`, `dict`, `Callable` in annotations: write list[str], dict[str, int]
+missing-type-argument = "error"
+# `# ty: ignore` must name the rule, as PGH requires for noqa and type: ignore
+blanket-ignore-comment = "error"
+
+
+# -----------------------------------------------------------------------------
+# pytest (native TOML table, pytest 9+)
+# -----------------------------------------------------------------------------
+[tool.pytest]
+minversion = "9.0"
+# the tests live inside the solution files: every file under src is a test module
 testpaths = ["src"]
 python_files = ["*.py"]
-pythonpath = ["src"]
-
-addopts = [
-    "-ra",
-    "--strict-config",
-    "--strict-markers",
-    # file names such as `1-easy-two-sum.py` are not valid module names
-    "--import-mode=importlib",
-    "--cov=src/leet_code",
-    "--cov-report=term-missing",
-]
-
+# importlib mode is pytest's recommendation for new projects, and it imports
+# files whose names are not module names, such as `1-easy-two-sum.py`; the
+# package is installed (editable) by `uv sync`, so no pythonpath hack is needed
+addopts = ["-ra", "--import-mode=importlib"]
+# strict config, markers, xfail and parametrize ids
+strict = true
+# every warning is an error; silence third-party ones one by one, e.g.
+#   "ignore::DeprecationWarning:some_package.*"
 filterwarnings = [
     "error",
-    "ignore::DeprecationWarning",
-    "ignore::PendingDeprecationWarning",
+    # anyio comes with jupyter; its pytest plugin, loaded in every run, still
+    # imports a name that pytest 10 removes
+    "ignore::pytest.PytestRemovedIn10Warning:anyio.*",
 ]
 
 
 # -----------------------------------------------------------------------------
-# coverage
+# coverage: `pytest --cov` (CI, or "Run Tests with Coverage" in VS Code);
+# not in addopts, so that debugging tests in the editor stops at breakpoints
 # -----------------------------------------------------------------------------
 [tool.coverage.run]
 branch = true
-source = ["src/leet_code"]
+source = ["src"]
 
 [tool.coverage.report]
 show_missing = true
 skip_covered = true
 precision = 2
 
-exclude_lines = [
-    "pragma: no cover",
+# added to coverage's defaults (such as "pragma: no cover")
+exclude_also = [
     "if TYPE_CHECKING:",
     "if __name__ == .__main__.:",
     "raise NotImplementedError",

@@ -78,9 +78,11 @@ Every task has a short `make` target and a plain `uv` command.
 | Task | make | uv |
 | --- | --- | --- |
 | Run one solution with its tests | `make run FILE=<path>` | `uv run python <path>` |
-| Run all tests with the coverage report | `make test` | `uv run pytest` |
+| Run all tests | `make test` | `uv run pytest` |
+| Run the tests with the coverage report | `make cov` | `uv run pytest --cov` |
 | Run the tests of one topic | `make test ARGS=src/leet_code/stack` | `uv run pytest src/leet_code/stack` |
 | Auto-fix lint issues and format | `make fix` | `uv run ruff check --fix`<br>`uv run ruff format` |
+| Check formatting, lint rules and types | `make lint` | `uv run ruff format --check`<br>`uv run ruff check`<br>`uv run ty check` |
 | Run everything CI runs | `make check` | see [CONTRIBUTING.md](./CONTRIBUTING.md#-command-reference) |
 
 `make help` lists every target. The full command reference, with a step-by-step start for newcomers, is in [CONTRIBUTING.md](./CONTRIBUTING.md).
@@ -103,7 +105,7 @@ leet-code/
 ├── .pre-commit-config.yaml       # checks that run before every commit
 ├── .gitattributes                # line endings, binary files, diff settings
 ├── Makefile                      # short names for the everyday commands
-├── pyproject.toml                # uv project, Ruff, pytest and coverage config
+├── pyproject.toml                # uv project, Ruff, ty, pytest and coverage config
 ├── uv.lock                       # exact versions of every dependency
 ├── TRACKER.md                    # solved problems with links
 ├── CONTRIBUTING.md               # commands, conventions, solution template
@@ -126,9 +128,10 @@ The full template and the testing guidelines are in [CONTRIBUTING.md](./CONTRIBU
 | --- | --- |
 | [uv](https://docs.astral.sh/uv/) | Python version, virtual environment, dependencies, lock file |
 | [Ruff](https://docs.astral.sh/ruff/) | Linter and formatter |
-| [pytest](https://docs.pytest.org/) | Test runner with coverage (collects the `unittest` classes inside each solution) |
+| [ty](https://docs.astral.sh/ty/) | Type checker |
+| [pytest](https://docs.pytest.org/) | Test runner, with coverage on request (collects the `unittest` classes inside each solution) |
 | [pre-commit](https://pre-commit.com/) | Runs the file checks, Ruff and the lock-file check before every commit |
-| [GitHub Actions](./.github/workflows/ci.yml) | Runs the linter, the hooks and the tests on every push and pull request |
+| [GitHub Actions](./.github/workflows/ci.yml) | Runs the linter, the type checker, the hooks and the tests on every push and pull request |
 | [Dependabot](./.github/dependabot.yml) | Opens weekly pull requests that update the packages, the actions and the hooks |
 | [make](./Makefile) | Short names for the everyday commands |
 
