@@ -11,6 +11,7 @@ Changes made before the first release are grouped by date.
 
 ### Added
 
+- `.editorconfig`, the file of my template: the editor writes every text file in UTF-8 with `LF` line endings, one final newline and no space at the end of a line, and indents each file type as the repository does (a tab in the `Makefile`, two spaces in YAML, JSON and Markdown, four in Python and TOML). Its `leet-code` section sets the line length of the Python code to 88, the value of Ruff.
 - Type checking with [ty](https://docs.astral.sh/ty/): `make lint` and CI run `ty check`, with three rules that ty leaves off by default (a name assigned only in some branches, a bare `list` or `dict` in an annotation, a `# ty: ignore` without the name of its rule).
 
 ### Changed
@@ -19,6 +20,7 @@ Changes made before the first release are grouped by date.
 - Coverage is measured on request: `make test` runs the tests alone, `make cov` adds the coverage table and the HTML report, and CI runs `make cov`. A debugger started on a test in the editor now stops at its breakpoints.
 - Every warning raised during the tests is an error; the one of the anyio plugin, which comes with Jupyter, is silenced by name.
 - `ruff check` only reports unless `--fix` is given: `make fix` and the hook pass it.
+- `.gitignore` and `.gitattributes` are the current versions of my templates. `.gitignore` gains rules for databases, R, more credential files, the cache of the link checker and the worktrees of Claude Code; `.gitattributes` gains file types (`makefile`, `Containerfile`, R, `.ini`, two Excel formats) and optional blocks that stay commented. No tracked file becomes ignored, and none is stored differently.
 
 ## [0.1.0] - 2026-11-29
 

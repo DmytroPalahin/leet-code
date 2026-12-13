@@ -246,6 +246,22 @@ Good to know:
 - To skip one hook once: `SKIP=ruff-check git commit -m "..."`. To skip all of them: `git commit --no-verify`. CI still runs them.
 - The actions in the workflow are pinned to a full commit hash, with the version in a comment. Dependabot updates both.
 
+### Editor settings
+
+[.editorconfig](./.editorconfig) tells the editor how each type of file is written, so that a file is right when it is saved and the hooks have nothing to repair:
+
+| Rule | Value |
+| --- | --- |
+| Encoding and line endings | UTF-8, `LF` |
+| End of file | one final newline |
+| End of line | no space, except in Markdown, where two spaces are a line break |
+| Indentation | a tab in the `Makefile`, two spaces in YAML, JSON and Markdown, four in Python and TOML |
+| Line length of the Python code | 88, the `line-length` of Ruff |
+
+VS Code reads the file through the [EditorConfig extension](https://marketplace.visualstudio.com/items?itemName=EditorConfig.EditorConfig); most other editors read it without one.
+
+`.editorconfig`, [.gitattributes](./.gitattributes) and [.gitignore](./.gitignore) are the files of my templates. What differs in this project goes into a `leet-code` section, which only `.editorconfig` needs today; the general part stays as the template has it.
+
 ## 📦 Dependencies
 
 - Add or remove packages with `uv add` and `uv remove`; never edit `uv.lock` by hand.
@@ -291,6 +307,7 @@ To make a release:
 | The commit stops with `files were modified by this hook` | A hook fixed something for you. Run `git add -u` and commit again. |
 | CI or `uv sync --locked` says the lock file needs to be updated | `pyproject.toml` changed without `uv.lock`. Run `uv lock` and commit both files. |
 | `ruff check` reports `F401 imported but unused` and does not fix it | By design, see [Automation](#-automation). Delete the import by hand. |
+| The editor indents a file differently from the rest of the repository | It does not read `.editorconfig`. In VS Code, install the EditorConfig extension, see [Editor settings](#editor-settings). |
 | The editor shows Ruff warnings that `make lint` does not | The editor is using its own Ruff settings instead of `pyproject.toml`. The terminal, the hooks and CI are the reference. |
 | `pytest` stops on a warning of a package this project did not write | Every warning is an error. Add one `ignore::<Warning>:<package>.*` line to `filterwarnings` in `pyproject.toml`, with a comment that says why. |
 | `uv` warns `Failed to uninstall package ... due to missing RECORD file` | Files inside `.venv` were changed or copied by something other than uv, so old package versions are left behind. [Rebuild the environment](#rebuilding-the-environment). |

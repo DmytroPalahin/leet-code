@@ -103,7 +103,9 @@ leet-code/
 │   ├── workflows/ci.yml          # lint, hooks and tests on every push
 │   └── dependabot.yml            # weekly dependency updates
 ├── .pre-commit-config.yaml       # checks that run before every commit
+├── .editorconfig                 # how the editor writes each type of file
 ├── .gitattributes                # line endings, binary files, diff settings
+├── .gitignore                    # what git leaves out of the repository
 ├── Makefile                      # short names for the everyday commands
 ├── pyproject.toml                # uv project, Ruff, ty, pytest and coverage config
 ├── uv.lock                       # exact versions of every dependency
