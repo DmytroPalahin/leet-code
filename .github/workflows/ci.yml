@@ -41,7 +41,7 @@ jobs:
       - name: Install dependencies
         run: uv sync
 
-      - name: Check formatting and lint rules
+      - name: Check formatting, lint rules and types
         run: make lint
         env:
           # findings show up as annotations on the changed lines
@@ -76,8 +76,8 @@ jobs:
       - name: Install dependencies
         run: uv sync
 
-      - name: Run the tests
-        run: make test
+      - name: Run the tests with their coverage
+        run: make cov
 
       - name: Add the coverage table to the run summary
         if: ${{ !cancelled() }}
