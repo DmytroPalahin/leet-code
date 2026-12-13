@@ -32,7 +32,7 @@ cd leet-code
 # 2. create the environment and install the git hooks
 make install
 
-# 3. make sure everything works: formatting, linter, hooks, tests
+# 3. make sure everything works: formatting, linter, types, hooks, tests
 make check
 
 # 4. run one solution together with its tests
@@ -54,9 +54,10 @@ cd leet-code
 uv sync
 uv run pre-commit install
 
-# 3. make sure everything works: formatting, linter, hooks, tests
+# 3. make sure everything works: formatting, linter, types, hooks, tests
 uv run ruff format --check
-uv run ruff check --no-fix
+uv run ruff check
+uv run ty check
 uv run pre-commit run --all-files
 uv run pytest
 
@@ -83,11 +84,11 @@ Run `make help` to print the list of targets.
 | Upgrade every locked dependency | `make update` | `uv lock --upgrade`<br>`uv sync` |
 | Format the code | `make format` | `uv run ruff format` |
 | Auto-fix lint issues, then format | `make fix` | `uv run ruff check --fix`<br>`uv run ruff format` |
-| Check formatting and lint rules, change nothing | `make lint` | `uv run ruff format --check`<br>`uv run ruff check --no-fix` |
+| Check formatting, lint rules and types, change nothing | `make lint` | `uv run ruff format --check`<br>`uv run ruff check`<br>`uv run ty check` |
 | Run every pre-commit hook on every file | `make hooks` | `uv run pre-commit run --all-files` |
-| Run all tests with the coverage report | `make test` | `uv run pytest` |
+| Run all tests | `make test` | `uv run pytest` |
 | Run the tests of one topic or one file | `make test ARGS=src/leet_code/stack` | `uv run pytest src/leet_code/stack` |
-| Write the HTML coverage report to `htmlcov/` | `make cov` | `uv run pytest --cov-report=html` |
+| Run the tests with the coverage table, and write the HTML report to `htmlcov/` | `make cov` | `uv run pytest --cov --cov-report=term --cov-report=html` |
 | Run one solution together with its tests | `make run FILE=<path>` | `uv run python <path>` |
 | Run everything CI runs | `make check` | the `lint`, `hooks` and `test` commands, one after another |
 
@@ -201,7 +202,7 @@ LeetCode's `camelCase` method names are written in `snake_case`. When the proble
 
 - **Name the test after what it tests:** `test_<method_name>`, with a suffix for a special scenario.
 - **One table of cases, one `subTest` per case.** A plain list of `assertEqual` calls stops at the first failure and hides the rest; `subTest` reports every failing case together with its input.
-- **Cover more than the LeetCode examples:** empty or single-element input, duplicates, negative numbers, the boundaries from the constraints, and every branch of the solution. The coverage report printed after each test run lists the lines no test reaches.
+- **Cover more than the LeetCode examples:** empty or single-element input, duplicates, negative numbers, the boundaries from the constraints, and every branch of the solution. The coverage table of `make cov` lists the lines no test reaches.
 - **Do not assert an order the problem does not promise.** When "any order" is accepted, compare with `assertCountEqual` or sort both sides first.
 - **Test the error path** with `assertRaises` when the solution raises.
 - **Several implementations, one table:** when a file keeps a brute-force and an optimal version, loop over both with the same cases.
@@ -216,7 +217,7 @@ The same checks run in three places, each one a safety net for the previous.
 | When | What runs | Configured in |
 | --- | --- | --- |
 | Before every commit, on the staged files | the pre-commit hooks | [.pre-commit-config.yaml](./.pre-commit-config.yaml) |
-| On every push to `main` and every pull request | CI: the **Lint** job (`make lint`, `make hooks`) and the **Test** job (`make test`, plus the coverage table in the run summary) | [.github/workflows/ci.yml](./.github/workflows/ci.yml) |
+| On every push to `main` and every pull request | CI: the **Lint** job (`make lint`, `make hooks`) and the **Test** job (`make cov`, plus the coverage table in the run summary) | [.github/workflows/ci.yml](./.github/workflows/ci.yml) |
 | Every Monday | Dependabot opens pull requests with updates: Python packages, GitHub Actions, hook versions | [.github/dependabot.yml](./.github/dependabot.yml) |
 
 ### The pre-commit hooks
@@ -238,7 +239,9 @@ Ruff and uv run from the project environment, so a commit, `make`, and CI all us
 Good to know:
 
 - When a hook fails or changes a file, the commit is not created. Look at the output, stage the changed files again and repeat the commit.
-- Ruff is configured with `fix = true`: a plain `uv run ruff check` applies the safe fixes. Pass `--no-fix` to only see the report, as `make lint` and CI do.
+- A plain `uv run ruff check` only reports, as `make lint` and CI do. `--fix` applies the safe fixes: `make fix` and the hook pass it.
+- `uv run ty check` checks the types with the rules of `pyproject.toml`; the editor reads the same table.
+- Every warning raised during the tests is an error (`filterwarnings` in `pyproject.toml`). A warning of a third-party package is silenced there by name, one line each.
 - Unused imports are reported but never removed automatically (`unfixable = ["F401"]`); delete them by hand.
 - To skip one hook once: `SKIP=ruff-check git commit -m "..."`. To skip all of them: `git commit --no-verify`. CI still runs them.
 - The actions in the workflow are pinned to a full commit hash, with the version in a comment. Dependabot updates both.
@@ -289,6 +292,7 @@ To make a release:
 | CI or `uv sync --locked` says the lock file needs to be updated | `pyproject.toml` changed without `uv.lock`. Run `uv lock` and commit both files. |
 | `ruff check` reports `F401 imported but unused` and does not fix it | By design, see [Automation](#-automation). Delete the import by hand. |
 | The editor shows Ruff warnings that `make lint` does not | The editor is using its own Ruff settings instead of `pyproject.toml`. The terminal, the hooks and CI are the reference. |
+| `pytest` stops on a warning of a package this project did not write | Every warning is an error. Add one `ignore::<Warning>:<package>.*` line to `filterwarnings` in `pyproject.toml`, with a comment that says why. |
 | `uv` warns `Failed to uninstall package ... due to missing RECORD file` | Files inside `.venv` were changed or copied by something other than uv, so old package versions are left behind. [Rebuild the environment](#rebuilding-the-environment). |
 | `ModuleNotFoundError` for `leet_code` or for an installed package | The environment is out of date or damaged. Run `uv sync`; if that does not help, [rebuild the environment](#rebuilding-the-environment). |
 
