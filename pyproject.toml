@@ -16,6 +16,7 @@ dependencies = [
 [dependency-groups]
 # the editor uses these same locked versions of ruff and ty
 # (VS Code extensions: importStrategy = "fromEnvironment", the default)
+# zizmor and shellcheck read the workflows: hooks of .pre-commit-config.yaml
 dev = [
     "ipykernel>=7.3.0",
     "jupyter>=1.1.1",
@@ -23,7 +24,9 @@ dev = [
     "pytest>=9.0",
     "pytest-cov>=7.0",
     "ruff>=0.17",
+    "shellcheck-py>=0.11.0.1",
     "ty>=1.1",
+    "zizmor>=1.33.1",
 ]
 
 [build-system]
@@ -48,8 +51,10 @@ line-length = 88
 # skip excluded files even when a tool passes them by name (editor, pre-commit)
 force-exclude = true
 
-# roots of first-party code, for import sorting (relative to the project root)
+# roots of first-party code, for import sorting (relative to the project root);
+# "." is there because `tools` is imported from the root of the repository
 src = [
+    ".",
     "scripts",
     "src",
     "tests",
@@ -246,12 +251,15 @@ blanket-ignore-comment = "error"
 # -----------------------------------------------------------------------------
 [tool.pytest]
 minversion = "9.0"
-# the tests live inside the solution files: every file under src is a test module
-testpaths = ["src"]
+# the tests of a solution live inside its file: every file under src is a test
+# module; tests/ holds the tests of the repository itself (tools, hooks, Makefile)
+testpaths = ["src", "tests"]
 python_files = ["*.py"]
+# the tests of the repository import `tools` from its root, found through this line
+pythonpath = ["."]
 # importlib mode is pytest's recommendation for new projects, and it imports
 # files whose names are not module names, such as `1-easy-two-sum.py`; the
-# package is installed (editable) by `uv sync`, so no pythonpath hack is needed
+# package is installed (editable) by `uv sync`
 addopts = ["-ra", "--import-mode=importlib"]
 # strict config, markers, xfail and parametrize ids
 strict = true
@@ -271,7 +279,7 @@ filterwarnings = [
 # -----------------------------------------------------------------------------
 [tool.coverage.run]
 branch = true
-source = ["src"]
+source = ["src", "tools"]
 
 [tool.coverage.report]
 show_missing = true
