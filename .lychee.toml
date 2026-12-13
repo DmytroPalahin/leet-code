@@ -1,0 +1,21 @@
+# Link checker configuration: https://lychee.cli.rs/config/
+cache = true
+max_cache_age = "1d"
+max_retries = 3
+retry_wait_time = 5
+timeout = 30
+accept = ["100..=103", "200..=299", "429"]
+include_fragments = "anchor-only" # check #section anchors (lychee 0.24+ takes a mode, not a boolean)
+
+exclude = [
+  # CHANGELOG compare links name the tag of the release being prepared; tools/changelog.py checks them.
+  '^https://github\.com/DmytroPalahin/leet-code/compare/',
+  # Badges are drawn by a service that limits automated clients.
+  '^https://img\.shields\.io/',
+  # LeetCode refuses automated clients: its answer says nothing about the link.
+  '^https://leetcode\.com/',
+  # The form of a private report opens for a signed-in reader only.
+  '^https://github\.com/DmytroPalahin/leet-code/security/advisories/new',
+]
+
+exclude_path = ['(^|/)\.venv/', '(^|/)\.pytest_cache/', '(^|/)htmlcov/', '(^|/)node_modules/'] # regular expressions
