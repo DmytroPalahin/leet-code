@@ -84,7 +84,7 @@ repos:
         files: ^(src/|tools/|tests/|notebooks/|pyproject\.toml$|uv\.lock$)
         pass_filenames: false
       - id: pytest
-        name: pytest (solutions, tools, hooks, Makefile)
+        name: pytest (solutions, tools, hooks, Makefile, workflows, changelog)
         entry: uv run --quiet pytest -q
         language: unsupported
         # every file a test reads: tests/test_hooks.py compares this pattern with the tests
@@ -100,6 +100,12 @@ repos:
   # The checks this repository wrote for itself (python -m tools.<name>).
   - repo: local
     hooks:
+      - id: changelog
+        name: CHANGELOG.md follows Keep a Changelog
+        entry: uv run --quiet python -m tools.changelog check
+        language: unsupported
+        files: ^(CHANGELOG\.md|tools/changelog\.py)$
+        pass_filenames: false
       - id: commit-msg
         name: commit message (Conventional Commits, with an optional emoji)
         entry: uv run --quiet python -m tools.commit_msg
