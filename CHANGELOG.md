@@ -9,6 +9,8 @@ Changes made before the first release are grouped by date.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-18
+
 ### Added
 
 - `.editorconfig`, the file of my template: the editor writes every text file in UTF-8 with `LF` line endings, one final newline and no space at the end of a line, and indents each file type as the repository does (a tab in the `Makefile`, two spaces in YAML, JSON and Markdown, four in Python and TOML). Its `leet-code` section sets the line length of the Python code to 88, the value of Ruff.
@@ -103,5 +105,6 @@ Changes made before the first release are grouped by date.
 - Initial repository with the solutions written so far, the roadmap screenshots and the tracker.
 - conda environment and `setup.py`.
 
-[Unreleased]: https://github.com/DmytroPalahin/leet-code/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/DmytroPalahin/leet-code/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/DmytroPalahin/leet-code/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/DmytroPalahin/leet-code/releases/tag/v0.1.0
