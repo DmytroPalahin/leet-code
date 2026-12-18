@@ -1,0 +1,35 @@
+name: 🧩 A solution
+description: A wrong answer, a case the tests miss, a wrong complexity or a better approach to a solved problem.
+body:
+  - type: input
+    id: solution
+    attributes:
+      label: Solution
+      description: The number and the title of the problem, or the path of its file.
+      placeholder: "875 Koko Eating Bananas, or src/leet_code/binary_search/875-medium-koko-eating-bananas.py"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What it is about
+      options:
+        - A wrong answer
+        - A case the tests miss
+        - The time or space complexity
+        - A simpler or faster approach
+        - The statement or the comments
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What the solution does today, and what is wrong with it. For a wrong answer, give the input, the output and the output you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should change. Leave it empty to report the problem only.

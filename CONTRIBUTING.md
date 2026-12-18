@@ -11,7 +11,7 @@ Everything else is welcome:
 
 The rest of this document is the manual of the repository. It doubles as my own checklist.
 
-**Contents:** [Quick Start](#-quick-start) · [Command Reference](#-command-reference) · [Adding a Problem](#-adding-a-problem) · [Layout and Naming](#-layout-and-naming) · [Solution Template](#-solution-template) · [Testing Guidelines](#-testing-guidelines) · [Automation](#-automation) · [Branch and Tag Rules](#-branch-and-tag-rules) · [Security Settings](#-security-settings) · [Dependencies](#-dependencies) · [Commit Messages](#-commit-messages) · [Changelog](#-changelog) · [Troubleshooting](#-troubleshooting)
+**Contents:** [Quick Start](#-quick-start) · [Command Reference](#-command-reference) · [Adding a Problem](#-adding-a-problem) · [Layout and Naming](#-layout-and-naming) · [Solution Template](#-solution-template) · [Testing Guidelines](#-testing-guidelines) · [Issues and Pull Requests](#-issues-and-pull-requests) · [Automation](#-automation) · [Branch and Tag Rules](#-branch-and-tag-rules) · [Security Settings](#-security-settings) · [Dependencies](#-dependencies) · [Commit Messages](#-commit-messages) · [Changelog](#-changelog) · [Troubleshooting](#-troubleshooting)
 
 ## 🚀 Quick Start
 
@@ -219,6 +219,27 @@ LeetCode's `camelCase` method names are written in `snake_case`. When the proble
 
 pytest collects the `unittest` classes from every file under `src/`: the tests of a solution never go to `tests/`, which holds [the tests of the repository](#the-tests-of-the-repository).
 
+## 🔀 Issues and Pull Requests
+
+Every change starts with an [issue](https://github.com/DmytroPalahin/leet-code/issues) and reaches `main` through a pull request, whoever makes it:
+
+```bash
+gh issue create                                        # 1. the issue: what is wrong, what is proposed
+git switch -c fix/two-sum-duplicates                   # 2. a branch from an up-to-date main: <type>/<what>
+git commit -m "🐛 fix(arrays): handle duplicates"      # 3. small commits, one topic each
+git push -u origin fix/two-sum-duplicates              # 4. the branch on GitHub
+gh pr create                                           # 5. the pull request, from its template: CI starts
+gh pr merge --merge --delete-branch                    # 6. once CI is green: merge, delete the branch
+git switch main && git pull                            # 7. main, with the merge
+```
+
+- **New issue** on GitHub (`gh issue create --web`) offers a form for each kind of change: a [solution](./.github/ISSUE_TEMPLATE/solution.yml), and the [tooling and the repository](./.github/ISSUE_TEMPLATE/tooling.yml). A weakness is reported privately, as [SECURITY.md](./SECURITY.md) says.
+- Without write access, fork the repository first (`gh repo fork --clone`) and stop at step 5: the maintainer merges.
+- The pull request names the issue it closes (`Closes #123`) and follows its [template](./.github/PULL_REQUEST_TEMPLATE.md): what changes, the checks, what no check covers, the documentation.
+- Run `make check` before the push.
+- A change of the repository itself adds a line to [CHANGELOG.md](./CHANGELOG.md), under `## [Unreleased]`: [Changelog](#-changelog) says how.
+- [CODEOWNERS](./.github/CODEOWNERS) asks the maintainer for a review of every pull request, and the [Code of Conduct](./CODE_OF_CONDUCT.md) applies to every exchange.
+
 ## 🤖 Automation
 
 The same checks run in three places, each one a safety net for the previous.
@@ -348,7 +369,7 @@ Seven settings of GitHub complete the rulesets. They are kept on GitHub only, no
 | Secret scanning | GitHub reads the repository, its history included, and opens an alert for each token or key it recognises | **Advanced Security > Secret Protection** |
 | Push protection | a `git push` that carries such a secret is refused; the message gives the commit, the file and the line | **Advanced Security > Secret Protection > Push protection** |
 | Dependabot security updates | a pull request as soon as a dependency has a known vulnerability, without waiting for the scheduled run | **Advanced Security > Dependabot security updates** |
-| Private vulnerability reporting | a reporter fills in a private form: the report stays private until the fix is merged | **Advanced Security > Private vulnerability reporting** |
+| Private vulnerability reporting | the form [SECURITY.md](./SECURITY.md) sends a reporter to: the report stays private until the fix is merged | **Advanced Security > Private vulnerability reporting** |
 | Require actions to be pinned to a full-length commit SHA | GitHub refuses a run whose workflow calls an action by tag or by branch | **Actions > General > Actions permissions** |
 | Workflow permissions: Read repository contents and packages permissions | the token of a run can only read the repository, unless a job asks for more: `contents: write`, in the job that publishes a release only | **Actions > General > Workflow permissions** |
 | Allow GitHub Actions to create and approve pull requests: off | no workflow can open a pull request or approve one | **Actions > General > Workflow permissions** |
