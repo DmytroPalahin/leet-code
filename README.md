@@ -107,6 +107,9 @@ leet-code/
 │   │   ├── ci.yml                # the hooks, the commit messages and the tests, on every push
 │   │   ├── release.yml           # a tag vX.Y.Z publishes a release, with its notes
 │   │   └── links.yml             # every link of the Markdown files, once a week
+│   ├── ISSUE_TEMPLATE/           # the forms of a new issue
+│   ├── PULL_REQUEST_TEMPLATE.md  # the description a pull request starts from
+│   ├── CODEOWNERS                # who is asked for a review
 │   ├── rulesets/                 # the rules of main and of the release tags, as GitHub holds them
 │   └── dependabot.yml            # dependency updates, twice a month
 ├── .pre-commit-config.yaml       # checks that run before every commit
@@ -120,6 +123,8 @@ leet-code/
 ├── uv.lock                       # exact versions of every dependency
 ├── TRACKER.md                    # solved problems with links
 ├── CONTRIBUTING.md               # commands, conventions, solution template
+├── CODE_OF_CONDUCT.md            # what is expected of everyone who takes part
+├── SECURITY.md                   # how to report a weakness privately
 └── CHANGELOG.md                  # changes to layout and tooling
 ```
 
@@ -149,7 +154,14 @@ The full template and the testing guidelines are in [CONTRIBUTING.md](./CONTRIBU
 
 ## 🤝 Contributing
 
-This is a personal learning repository, but suggestions are welcome — a missed edge case, a cleaner approach, a typo. See [CONTRIBUTING.md](./CONTRIBUTING.md).
+This is a personal learning repository, but suggestions are welcome — a missed edge case, a cleaner approach, a typo. [Open an issue](https://github.com/DmytroPalahin/leet-code/issues/new/choose) with one of its forms, and see [CONTRIBUTING.md](./CONTRIBUTING.md) for the rest.
+
+| Document | What it holds |
+| --- | --- |
+| [CONTRIBUTING.md](./CONTRIBUTING.md) | the manual of the repository: setup, commands, conventions, rules of `main`, releases |
+| [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md) | what is expected of everyone who takes part |
+| [SECURITY.md](./SECURITY.md) | how to report a weakness privately, and how the repository is protected |
+| [CHANGELOG.md](./CHANGELOG.md) | the changes of the repository itself |
 
 ## 📄 License and Credits
 
