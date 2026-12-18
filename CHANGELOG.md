@@ -40,6 +40,10 @@ Changes made before the first release are grouped by date.
 
 - The hooks `debug-statements` and `uv-lock`. Ruff reports a forgotten `breakpoint()` (rule group `T10`), and every hook that starts with `uv run` stops a commit whose `uv.lock` is out of date.
 
+### Security
+
+- `uv.lock` holds a fixed version of the eight packages Dependabot reported, 55 alerts in all: `certifi` 2026.10.18, `tornado` 6.6.1, `soupsieve` 4.0, `urllib3` 2.8.0, `jupyterlab` 4.6.4, `notebook` 7.6.3, `nbconvert` 7.17.2 and `filelock` 4.3.0. They come with Jupyter and with pre-commit; no solution imports them.
+
 ## [0.1.0] - 2026-11-29
 
 ### Added
