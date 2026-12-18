@@ -23,7 +23,8 @@ repos:
       - id: check-merge-conflict           # <<<<<<< left in a file
       - id: check-case-conflict            # README.md and readme.md: one file on macOS
       - id: check-added-large-files
-        # the screenshots of roadmap/ weigh less than 0.5 MB each; --enforce-all: every
+        # the screenshots of roadmap/ and the social previews weigh less than 0.5 MB each;
+        # --enforce-all: every
         # file, not only those a commit adds, or the hook would read nothing in CI, where
         # nothing is staged
         args: [--maxkb=1024, --enforce-all]
@@ -84,11 +85,11 @@ repos:
         files: ^(src/|tools/|tests/|notebooks/|pyproject\.toml$|uv\.lock$)
         pass_filenames: false
       - id: pytest
-        name: pytest (solutions, tools, hooks, Makefile, workflows, rulesets, changelog)
+        name: pytest (solutions, tools, hooks, Makefile, workflows, rulesets, changelog, social preview)
         entry: uv run --quiet pytest -q
         language: unsupported
         # every file a test reads: tests/test_hooks.py compares this pattern with the tests
-        files: ^(src/|tools/|tests/|\.github/(rulesets|workflows)/|\.pre-commit-config\.yaml$|Makefile$|pyproject\.toml$|uv\.lock$|.*\.md$)
+        files: ^(src/|tools/|tests/|social-preview/|\.github/(rulesets|workflows)/|\.pre-commit-config\.yaml$|Makefile$|\.python-version$|pyproject\.toml$|uv\.lock$|.*\.md$)
         pass_filenames: false
       - id: zizmor
         name: zizmor (security of the workflows, dependabot.yml and this file)
