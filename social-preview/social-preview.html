@@ -1,0 +1,299 @@
+<!doctype html>
+<!--
+  Social preview of the repository: the image GitHub shows when a link to it is shared.
+
+  One page, drawn like the cards of my other repositories: a plain surface and the fonts of the
+  system, the title and the sentence of the top of README.md, a group of rows without a border,
+  and a drawing across the image where one thing alone is in colour. Here the rows are the parts
+  of a solution file, and the drawing is a binary search: the half already left behind fades out,
+  and the middle is the cell in colour.
+  1280 × 640 CSS pixels: `make social` asks Chrome for a screenshot of each theme at twice that
+  density, social-preview-dark.png and social-preview-light.png, 2560 × 1280 px.
+
+  The dark theme is the default. The light one is this page opened with #light at the end of its
+  address: the id of <html> below, matched by the :target rule of the style sheet.
+
+  tests/test_social.py compares the texts with the documents: the title and the sentence are
+  those of README.md, each row is a line of the solution template of CONTRIBUTING.md, the three
+  colours of the difficulties are those of the badges of README.md, and the search is a real one.
+  Other sites round the corners or cut the edges of the image: everything stays 64 px or more
+  inside it.
+-->
+<html lang="en" id="light">
+  <head>
+    <meta charset="utf-8" />
+    <title>LeetCode: social preview</title>
+    <style>
+      /* the dark theme; the three colours of the difficulties are those of the badges of README.md */
+      :root {
+        --easy: #00b8a3;
+        --medium: #ffc01e;
+        --hard: #ff375f;
+        --ink: #f5f5f7;
+        --text: #d2d2d7;
+        --muted: #98989f;
+        --surface: #000000;
+        --surface-2: #161617;
+        --on-colour: #1d1d1f;
+        --tok-keyword: #6cb6ff;
+        --hair: color-mix(in srgb, var(--ink) 10%, transparent);
+        --rail: color-mix(in srgb, var(--ink) 28%, transparent);
+        --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue",
+          "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+        --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, "Cascadia Mono", "JetBrains Mono", Consolas,
+          "DejaVu Sans Mono", "Liberation Mono", monospace, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+      }
+
+      /* the light theme */
+      :root:target {
+        --ink: #1d1d1f;
+        --text: #333336;
+        --muted: #6e6e73;
+        --surface: #ffffff;
+        --surface-2: #f5f5f7;
+        --tok-keyword: #0a5cb8;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1280px;
+        height: 640px;
+        margin: 0;
+        overflow: hidden;
+      }
+
+      /* the title and the parts of a file side by side, then the search and its line of text
+         across the image */
+      body {
+        display: grid;
+        grid-template-columns: 1fr 456px;
+        align-content: center;
+        column-gap: 72px;
+        padding: 70px 80px;
+        color: var(--text);
+        background: var(--surface);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* the title and the sentence of the top of README.md, at mid-height of the group */
+      .text {
+        align-self: center;
+      }
+
+      h1 {
+        margin: 0;
+        color: var(--ink);
+        font-size: 104px;
+        font-weight: 700;
+        letter-spacing: -0.035em;
+        line-height: 1;
+      }
+
+      .lead {
+        margin: 26px 0 0;
+        color: var(--muted);
+        font-size: 28px;
+        font-weight: 400;
+        letter-spacing: -0.012em;
+        line-height: 1.35;
+        text-wrap: balance;
+      }
+
+      /* a group of rows, without a border: a line of a solution file, and what it is */
+      .parts {
+        align-self: start;
+        background: var(--surface-2);
+        border-radius: 22px;
+      }
+
+      .parts div {
+        padding: 14px 28px 15px;
+        border-bottom: 1px solid var(--hair);
+      }
+
+      .parts div:last-child {
+        border-bottom: 0;
+      }
+
+      .parts code {
+        display: block;
+        color: var(--ink);
+        font-family: var(--font-mono);
+        font-size: 20px;
+        line-height: 1.4;
+        white-space: nowrap;
+      }
+
+      .parts span {
+        display: block;
+        margin-top: 3px;
+        font-size: 16.5px;
+        line-height: 1.4;
+      }
+
+      .parts b {
+        font-weight: 700;
+      }
+
+      .parts i {
+        color: var(--tok-keyword);
+        font-style: normal;
+      }
+
+      .parts u {
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      /* a binary search in a sorted array: the half it left behind fades out on the left, and
+         the middle alone is in colour. Its pen is a little wide: the image is often seen small */
+      .search {
+        display: block;
+        grid-column: 1 / -1;
+        width: 100%;
+        height: auto;
+        margin-top: 24px;
+        mask-image: linear-gradient(to right, transparent, #000 45%);
+      }
+
+      .search rect {
+        fill: none;
+        stroke: var(--rail);
+        stroke-width: 2;
+      }
+
+      .search text {
+        fill: var(--muted);
+        font-family: var(--font-mono);
+        font-size: 20px;
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+
+      .search .found {
+        fill: var(--medium);
+        stroke: none;
+      }
+
+      .search .value {
+        fill: var(--on-colour);
+        font-weight: 700;
+      }
+
+      .search .name {
+        font-size: 16px;
+      }
+
+      .search .middle {
+        fill: var(--medium);
+      }
+
+      /* the line of text under the search: what the repository is built with, and the three
+         difficulties */
+      .meta {
+        display: flex;
+        grid-column: 1 / -1;
+        justify-content: space-between;
+        margin: 12px 0 0;
+        color: var(--muted);
+        font-family: var(--font-mono);
+        font-size: 17px;
+        line-height: 1.4;
+      }
+
+      .levels b {
+        display: inline-block;
+        width: 11px;
+        height: 11px;
+        margin: 0 9px 0 22px;
+        border-radius: 50%;
+      }
+
+      .levels .easy {
+        background: var(--easy);
+      }
+
+      .levels .medium {
+        background: var(--medium);
+      }
+
+      .levels .hard {
+        background: var(--hard);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="text">
+      <h1>LeetCode</h1>
+      <p class="lead">My Python solutions to LeetCode problems, organized by topic.</p>
+    </div>
+
+    <div class="parts">
+      <div>
+        <code><u># 1. Two Sum (Easy)</u></code>
+        <span>the statement, at the top of the file</span>
+      </div>
+      <div>
+        <code><i>class</i> Solution:</code>
+        <span>the solution, with its time and space cost</span>
+      </div>
+      <div>
+        <code><i>def</i> test_two_sum(self) -&gt; None:</code>
+        <span>its unit tests, in the same file</span>
+      </div>
+      <div>
+        <code><b>make</b> test</code>
+        <span>runs the tests of every solution</span>
+      </div>
+    </div>
+
+    <!-- a binary search for 23: lo, hi, and mid = (lo + hi) // 2, the cell in colour -->
+    <svg class="search" viewBox="0 0 1122 88" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="1" y="1" width="54" height="54" rx="12" />
+      <rect x="72" y="1" width="54" height="54" rx="12" />
+      <rect x="143" y="1" width="54" height="54" rx="12" />
+      <rect x="214" y="1" width="54" height="54" rx="12" />
+      <rect x="285" y="1" width="54" height="54" rx="12" />
+      <rect x="356" y="1" width="54" height="54" rx="12" />
+      <rect x="427" y="1" width="54" height="54" rx="12" />
+      <rect x="498" y="1" width="54" height="54" rx="12" />
+      <rect x="569" y="1" width="54" height="54" rx="12" />
+      <rect x="640" y="1" width="54" height="54" rx="12" />
+      <rect x="711" y="1" width="54" height="54" rx="12" />
+      <rect class="found" x="782" y="1" width="54" height="54" rx="12" />
+      <rect x="853" y="1" width="54" height="54" rx="12" />
+      <rect x="924" y="1" width="54" height="54" rx="12" />
+      <rect x="995" y="1" width="54" height="54" rx="12" />
+      <rect x="1066" y="1" width="54" height="54" rx="12" />
+      <text x="28" y="29">1</text>
+      <text x="99" y="29">3</text>
+      <text x="170" y="29">4</text>
+      <text x="241" y="29">6</text>
+      <text x="312" y="29">8</text>
+      <text x="383" y="29">9</text>
+      <text x="454" y="29">11</text>
+      <text x="525" y="29">12</text>
+      <text x="596" y="29">15</text>
+      <text x="667" y="29">17</text>
+      <text x="738" y="29">20</text>
+      <text class="value" x="809" y="29">23</text>
+      <text x="880" y="29">26</text>
+      <text x="951" y="29">28</text>
+      <text x="1022" y="29">31</text>
+      <text x="1093" y="29">35</text>
+      <text class="name" x="596" y="76">lo</text>
+      <text class="name middle" x="809" y="76">mid</text>
+      <text class="name" x="1093" y="76">hi</text>
+    </svg>
+
+    <p class="meta">
+      <span>Python 3.12 · uv · Ruff · ty · pytest</span>
+      <span class="levels"><b class="easy"></b>Easy<b class="medium"></b>Medium<b class="hard"></b>Hard</span>
+    </p>
+  </body>
+</html>
