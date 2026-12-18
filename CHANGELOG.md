@@ -20,6 +20,8 @@ Changes made before the first release are grouped by date.
 - `make github-settings` applies the settings GitHub keeps outside the repository: the description and the topics, a merge commit or a squash as the only ways to merge, secret scanning with push protection, Dependabot security updates, private vulnerability reporting, actions pinned to a commit and a read-only token for the workflows.
 - **Community files**: two issue forms (a solution; the tooling and the repository) with blank issues off and a link to the private security report, a pull request template, `CODEOWNERS`, [SECURITY.md](./SECURITY.md) and [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md), which adopts the Contributor Covenant 2.1.
 - **Social preview**: the image a shared link to the repository shows, in a dark and a light theme. One page, `social-preview/social-preview.html`, is its source; `make social` has Chrome draw it at 2560 × 1280 px, and tests keep the page in line with `README.md` and the solution template.
+- [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md): how the repository is built and why. Its goals and non-goals, how a solution file is run and tested, the tools, the quality gates, CI/CD, and the reason of each design decision.
+- **Links between the documents**: a test follows every relative link and every link to a heading of the Markdown files, with the anchor GitHub writes. A renamed file or section no longer breaks a link unnoticed.
 - A check of the format of this file, `tools/changelog.py`: a hook, `make changelog` and a test read the sections, their dates, their groups and their link references.
 - A check of the commit messages, `tools/commit_msg.py`: a `commit-msg` hook reads the message of a commit, `make commits` the commits a branch adds to `main`, and CI runs it on every pull request.
 - Hooks: ty, the tests (when a commit changes a file they read), markdownlint, actionlint with shellcheck, zizmor, `check-json` and `mixed-line-ending`.
@@ -27,6 +29,7 @@ Changes made before the first release are grouped by date.
 
 ### Changed
 
+- [CONTRIBUTING.md](./CONTRIBUTING.md) is the full manual of the repository. It gains a first run, step by step, with what each command prints; the flow of an issue and a pull request; the rules of `main` and of the tags; the signed commits; the security settings; the versions and the release by tag. [README.md](./README.md) gains a CI/CD section and a table of the documents.
 - **Commit messages** follow Conventional Commits with an emoji in front: `<emoji> <type>(<scope>): <summary>`, for example `✨ feat(stack): add 155 min stack`. They were `<emoji> <summary>`. The history is not rewritten.
 - **Makefile**: the targets of my other repositories. `make setup` replaces the target `install`, `make lint` runs every hook on every file (it ran Ruff alone, and a target `hooks` ran the hooks), `make coverage` replaces the target `cov`, and `make check` is `lint`, `commits` and `test`. The target `format` is gone: `make fix` formats too.
 - **CI**: the Lint job runs `make lint` and `make commits`, the Test job `make coverage`. Ruff ran twice in the Lint job, once directly and once as a hook.
