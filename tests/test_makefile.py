@@ -54,6 +54,7 @@ def test_the_targets_are_read() -> None:
     assert {"help", "setup", "run", "lint", "commits", "check", "release-check"} <= set(
         targets()
     )
+    assert {"github-settings", "rulesets", "rulesets-check"} <= set(targets())
 
 
 def test_every_target_has_a_line_of_help() -> None:

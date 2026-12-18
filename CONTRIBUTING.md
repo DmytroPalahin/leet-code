@@ -11,7 +11,7 @@ Everything else is welcome:
 
 The rest of this document is the manual of the repository. It doubles as my own checklist.
 
-**Contents:** [Quick Start](#-quick-start) · [Command Reference](#-command-reference) · [Adding a Problem](#-adding-a-problem) · [Layout and Naming](#-layout-and-naming) · [Solution Template](#-solution-template) · [Testing Guidelines](#-testing-guidelines) · [Automation](#-automation) · [Dependencies](#-dependencies) · [Commit Messages](#-commit-messages) · [Changelog](#-changelog) · [Troubleshooting](#-troubleshooting)
+**Contents:** [Quick Start](#-quick-start) · [Command Reference](#-command-reference) · [Adding a Problem](#-adding-a-problem) · [Layout and Naming](#-layout-and-naming) · [Solution Template](#-solution-template) · [Testing Guidelines](#-testing-guidelines) · [Automation](#-automation) · [Branch and Tag Rules](#-branch-and-tag-rules) · [Security Settings](#-security-settings) · [Dependencies](#-dependencies) · [Commit Messages](#-commit-messages) · [Changelog](#-changelog) · [Troubleshooting](#-troubleshooting)
 
 ## 🚀 Quick Start
 
@@ -104,6 +104,9 @@ One hook alone, on every file: `uv run pre-commit run <hook> --all-files`, for e
 | --- | --- |
 | `make help` | Lists every target with a one-line description. |
 | `make clean` | Deletes the caches and the coverage data: `.pytest_cache`, `.ruff_cache`, `.coverage`, `htmlcov`, `__pycache__`. |
+| `make github-settings` | Applies the settings kept on GitHub only, see [Security Settings](#-security-settings). Needs `gh`. |
+| `make rulesets` | Sends the rulesets of `.github/rulesets/` to GitHub, see [Branch and Tag Rules](#-branch-and-tag-rules). Needs `gh` and `jq`. |
+| `make rulesets-check` | Compares the rulesets GitHub holds with the files. Needs `gh` and `jq`. |
 
 ### Only with uv
 
@@ -275,6 +278,7 @@ Good to know:
 | `test_release_check.py` | `make release-check`, run for real in a repository made for the test |
 | `test_makefile.py` | every target has a line of help, and every `make <target>` written in a document or a workflow exists |
 | `test_hooks.py` | the tests run before a commit that changes a file they read |
+| `test_rulesets.py` | the check `main` requires is a job of the workflow, which runs on every pull request; a release tag is never moved or deleted |
 | `test_workflows.py` | every action is pinned to a commit, no token writes but the one of a release, every job has a time limit, a release waits for the checks of CI |
 
 ### Editor settings
@@ -292,6 +296,76 @@ Good to know:
 VS Code reads the file through the [EditorConfig extension](https://marketplace.visualstudio.com/items?itemName=EditorConfig.EditorConfig); most other editors read it without one.
 
 `.editorconfig`, [.gitattributes](./.gitattributes) and [.gitignore](./.gitignore) are the files of my templates. What differs in this project goes into a `leet-code` section, which only `.editorconfig` needs today; the general part stays as the template has it.
+
+## 🔒 Branch and Tag Rules
+
+Two [rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) of GitHub protect the repository. The files of [.github/rulesets/](./.github/rulesets) are the reference; GitHub holds a copy of each.
+
+| Ruleset | Applies to | What it enforces |
+| --- | --- | --- |
+| [main.json](./.github/rulesets/main.json) | `main` | a change arrives through a pull request whose **CI** check passed, on a branch up to date with `main`; its commits are [signed](#signed-commits); no force push, no deletion |
+| [release-tags.json](./.github/rulesets/release-tags.json) | the tags `v*` | a tag is never moved or deleted, by the owner either |
+
+- `git push` to `main` is refused, for the owner too: a commit made on `main` by mistake moves to a branch with `git switch -c <branch>`.
+- **CI** is the last job of [ci.yml](./.github/workflows/ci.yml): it passes when every other job of the run passed, and it is the only required check. The other jobs can be renamed or split freely; `make test` checks that the ruleset and the workflow still name the same job, and that the workflow runs on every pull request.
+- **CI** must be reported by GitHub Actions (`integration_id` 15368, in the file, is its application): a status of the same name sent by another tool does not count.
+- No approving review is required: the repository has one maintainer, and GitHub does not let the author of a pull request approve it. The checks take the place of the review.
+- The owner can merge a pull request before its checks pass (bypass "for pull requests only"): for an emergency, not as a habit.
+- A merge commit keeps the commits of the branch, "Squash and merge" makes one of them. "Rebase and merge" is switched off: GitHub cannot sign the commits it rewrites.
+- A tag `v*` names one commit for good. One that points to the wrong commit is not moved: a new tag takes the next number. Check `git log -1` before `git tag`.
+
+To change a rule: edit the file, merge it, then send it to GitHub (`gh` and `jq` are needed).
+
+```bash
+make rulesets          # update each ruleset on GitHub, or create it
+make rulesets-check    # compare what GitHub holds with the files
+```
+
+GitHub writes every option of a rule in its copy, the ones a file leaves out too, with their default value. The file therefore lists them all: a line of the comparison is then a real difference.
+
+### Signed commits
+
+`main` only takes signed commits, which GitHub shows as **Verified**. Anyone can write a name and an email in a commit; a signature proves that the commit comes from the holder of a key.
+
+```bash
+gpg --list-secret-keys --keyid-format=long      # 1. the key: its id follows the "/" of the line "sec"
+git config --global user.signingkey <key-id>    # 2. git signs with this key
+git config --global commit.gpgsign true         # 3. every commit is signed, without -S
+gpg --armor --export <key-id>                   # 4. the public key, to add on GitHub
+git log --format='%h %G? %s' -5                 # 5. check: G is a valid signature, N is none
+```
+
+- Steps 1 to 4 are done once per machine; an SSH key can sign as well (`gpg.format ssh`). The public key goes in **Settings > SSH and GPG keys**.
+- GitHub signs the commits it makes itself: the merge commit of a pull request, a "Squash and merge", the commits of Dependabot.
+- A contributor without a key can still open a pull request: the maintainer signs its commits again on the branch, or merges with the bypass of the owner.
+
+## 🔐 Security Settings
+
+Seven settings of GitHub complete the rulesets. They are kept on GitHub only, not in a file: this table is their reference, and `make github-settings` applies them.
+
+| Setting | What it does | Where, in **Settings** |
+| --- | --- | --- |
+| Secret scanning | GitHub reads the repository, its history included, and opens an alert for each token or key it recognises | **Advanced Security > Secret Protection** |
+| Push protection | a `git push` that carries such a secret is refused; the message gives the commit, the file and the line | **Advanced Security > Secret Protection > Push protection** |
+| Dependabot security updates | a pull request as soon as a dependency has a known vulnerability, without waiting for the scheduled run | **Advanced Security > Dependabot security updates** |
+| Private vulnerability reporting | a reporter fills in a private form: the report stays private until the fix is merged | **Advanced Security > Private vulnerability reporting** |
+| Require actions to be pinned to a full-length commit SHA | GitHub refuses a run whose workflow calls an action by tag or by branch | **Actions > General > Actions permissions** |
+| Workflow permissions: Read repository contents and packages permissions | the token of a run can only read the repository, unless a job asks for more: `contents: write`, in the job that publishes a release only | **Actions > General > Workflow permissions** |
+| Allow GitHub Actions to create and approve pull requests: off | no workflow can open a pull request or approve one | **Actions > General > Workflow permissions** |
+
+- All seven are free for a public repository. The security updates need **Dependabot alerts**, on as well.
+- `make github-settings` also writes the description and the topics of the repository, switches the Wiki and Projects off, deletes the branch of a merged pull request, and keeps two ways to merge: a merge commit and a squash.
+- The repository stores no secret: the workflows only use the token of their run, which expires when the job ends. A pull request from a fork gets a read-only token, whatever its workflow asks for.
+- A refused push never reached GitHub: remove the secret from the file, `git commit --amend --all` when it is in the last commit, then push again. A secret named by an alert is already public: revoke it at its service first, then remove it.
+
+To read them:
+
+```bash
+gh api repos/DmytroPalahin/leet-code --jq .security_and_analysis
+gh api repos/DmytroPalahin/leet-code/private-vulnerability-reporting
+gh api repos/DmytroPalahin/leet-code/actions/permissions
+gh api repos/DmytroPalahin/leet-code/actions/permissions/workflow
+```
 
 ## 📦 Dependencies
 
@@ -371,6 +445,10 @@ Run `make release-check` before `git tag`: it says whether `pyproject.toml` is a
 | --- | --- |
 | `make release-check` answers `✗ pyproject.toml or CHANGELOG.md has changes that are not committed` | The target reads the two files in the folder, and a tag names HEAD. Commit them on the branch of the release, merge it, then run the target again on `main`. |
 | The **Links** workflow fails on a page that opens in a browser | The site refuses automated clients. Add its address to `exclude` in `.lychee.toml`, with a comment that says why. |
+| `git push` answers `GH013: Repository rule violations found for refs/heads/main` | `main` takes no direct push. Move the commit to a branch: `git switch -c <type>/<what>`, push it and open a pull request; then `git switch main && git reset --hard origin/main`. |
+| A pull request says **Commits must have verified signatures** | A commit of the branch is not signed. Set up the key ([Signed commits](#signed-commits)), then sign the commits of the branch again: `git rebase --exec 'git commit --amend --no-edit -S' origin/main` and `git push --force-with-lease`. |
+| A pull request says **This branch is out-of-date with the base branch** | `main` moved since the branch started. `git fetch origin && git rebase origin/main`, then `git push --force-with-lease`; or the **Update branch** button of the pull request. |
+| `make rulesets-check` prints lines that start with `<` or `>` | GitHub (`<`) and the file (`>`) differ. When the file is right: `make rulesets`. When the rule was changed on GitHub: write it in the file, in a pull request. |
 | `make: command not found` | `make` is not installed. Use the commands without it from the [Command Reference](#-command-reference). |
 | The commit stops with `does not follow Conventional Commits` | The message misses the form `<emoji> <type>(<scope>): <summary>`, see [Commit Messages](#-commit-messages). Your text is kept in `.git/COMMIT_EDITMSG`: `git commit -e -F .git/COMMIT_EDITMSG` opens it again. |
 | CI fails on **Commit messages of the branch** | A commit of the branch has a message outside the convention, made with `--no-verify` or before the hook was installed. Reword it (`git commit --amend` for the last one, `git rebase -i origin/main` for an older one) and push again with `--force-with-lease`. |
