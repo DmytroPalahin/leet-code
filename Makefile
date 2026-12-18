@@ -17,6 +17,8 @@ RANGE  ?= origin/main..HEAD
 COVERAGE_ARGS ?=
 # notes, release-check: the version, e.g. 0.2.0
 VERSION ?=
+# social: one theme (dark or light), or both when empty
+THEME  ?=
 # the repository on GitHub: github-settings, rulesets and rulesets-check talk to it
 REPO   ?= DmytroPalahin/leet-code
 
@@ -25,7 +27,7 @@ TOPICS := leetcode leetcode-python leetcode-solutions algorithms data-structures
 	algorithms-and-data-structures dsa problem-solving coding-interview interview-preparation \
 	interview-questions python python3 uv ruff pytest unittest pre-commit github-actions
 
-.PHONY: help setup run fix lint commits test coverage changelog check links notes \
+.PHONY: help setup run fix lint commits test coverage changelog check social links notes \
 	release-check update clean github-settings rulesets rulesets-check
 
 help: ## Show this help
@@ -61,6 +63,9 @@ changelog: ## Check the format of CHANGELOG.md
 	$(PYTHON) -m tools.changelog check
 
 check: lint commits test ## The Lint and Test jobs of CI: the hooks on every file, the commit messages, the tests
+
+social: ## Build the social preview into social-preview/, e.g. make social THEME=dark (needs Chrome or Chromium)
+	$(PYTHON) -m tools.social $(if $(THEME),--theme $(THEME))
 
 links: ## Check the links of every Markdown file (needs lychee)
 	lychee --config .lychee.toml --no-progress './**/*.md'
