@@ -107,6 +107,7 @@ leet-code/
 │   │   ├── ci.yml                # the hooks, the commit messages and the tests, on every push
 │   │   ├── release.yml           # a tag vX.Y.Z publishes a release, with its notes
 │   │   └── links.yml             # every link of the Markdown files, once a week
+│   ├── rulesets/                 # the rules of main and of the release tags, as GitHub holds them
 │   └── dependabot.yml            # dependency updates, twice a month
 ├── .pre-commit-config.yaml       # checks that run before every commit
 ├── .markdownlint-cli2.yaml       # rules of the Markdown files
