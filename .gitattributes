@@ -261,6 +261,8 @@ docs/**            linguist-documentation
 
 # helper scripts are not counted
 tools/**           linguist-detectable=false
+tests/**           linguist-detectable=false
+social-preview/**  linguist-detectable=false
 
 # uncomment to leave notebooks out of the language bar (otherwise a few
 # notebooks can turn the whole repository into Jupyter Notebook)

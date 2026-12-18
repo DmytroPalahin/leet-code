@@ -98,10 +98,11 @@ leet-code/
 │   ├── stack/
 │   ├── binary_search/
 │   └── ...
-├── tools/                        # the checks of the repository (commit messages, changelog)
+├── tools/                        # the checks of the repository (commit messages, changelog) and the social preview
 ├── tests/                        # the tests of the repository itself, not of the solutions
 ├── notebooks/                    # scratch notebooks for experiments
 ├── roadmap/                      # roadmap screenshots, one per topic
+├── social-preview/               # the image a shared link to the repository shows, and its source
 ├── .github/
 │   ├── workflows/
 │   │   ├── ci.yml                # the hooks, the commit messages and the tests, on every push

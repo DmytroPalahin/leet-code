@@ -103,6 +103,7 @@ One hook alone, on every file: `uv run pre-commit run <hook> --all-files`, for e
 | Command | What it does |
 | --- | --- |
 | `make help` | Lists every target with a one-line description. |
+| `make social` | Draws the two images of the [social preview](#social-preview) from their page. Needs Chrome or Chromium. |
 | `make clean` | Deletes the caches and the coverage data: `.pytest_cache`, `.ruff_cache`, `.coverage`, `htmlcov`, `__pycache__`. |
 | `make github-settings` | Applies the settings kept on GitHub only, see [Security Settings](#-security-settings). Needs `gh`. |
 | `make rulesets` | Sends the rulesets of `.github/rulesets/` to GitHub, see [Branch and Tag Rules](#-branch-and-tag-rules). Needs `gh` and `jq`. |
@@ -299,8 +300,25 @@ Good to know:
 | `test_release_check.py` | `make release-check`, run for real in a repository made for the test |
 | `test_makefile.py` | every target has a line of help, and every `make <target>` written in a document or a workflow exists |
 | `test_hooks.py` | the tests run before a commit that changes a file they read |
+| `test_social.py` | the two images of the social preview fit GitHub, and their page says what the documents say |
+| `test_chrome.py` | the browser that draws the images: where it is found and what it is asked; two tests draw a page and are skipped without a browser |
 | `test_rulesets.py` | the check `main` requires is a job of the workflow, which runs on every pull request; a release tag is never moved or deleted |
 | `test_workflows.py` | every action is pinned to a commit, no token writes but the one of a release, every job has a time limit, a release waits for the checks of CI |
+
+### Social preview
+
+The image a link to the repository shows when it is shared. Its source is one page, [social-preview/social-preview.html](./social-preview/social-preview.html), and Chrome draws that page into an image for each theme.
+
+```bash
+make social               # dark and light
+make social THEME=dark    # one theme
+```
+
+- Output: `social-preview/social-preview-dark.png` and `social-preview-light.png`, 2560 × 1280 px (twice the 1280 × 640 px GitHub recommends), under the 1 MB GitHub accepts. `make social` checks both figures, and a test checks them on the committed images.
+- The page repeats what the documents say, and the tests keep the two alike: its title and its sentence are those of the top of `README.md`, its rows are lines of the [solution template](#-solution-template), the colours of its three difficulties are those of the badges, and its drawing is a real binary search. Change the document first, then the page, then run `make social`.
+- The images are drawn by Chrome, and no check can tell that one is older than the page: run `make social` after every change of the page, and commit the page with its two images.
+- The page asks for the fonts of the system. On a Mac they are San Francisco: the committed images are drawn on one. Build both themes on the same machine.
+- The image is uploaded by hand, GitHub has no API for it: **Settings > General > Social preview > Edit > Upload an image**. The dark theme is the one in use.
 
 ### Editor settings
 
@@ -316,7 +334,7 @@ Good to know:
 
 VS Code reads the file through the [EditorConfig extension](https://marketplace.visualstudio.com/items?itemName=EditorConfig.EditorConfig); most other editors read it without one.
 
-`.editorconfig`, [.gitattributes](./.gitattributes) and [.gitignore](./.gitignore) are the files of my templates. What differs in this project goes into a `leet-code` section, which only `.editorconfig` needs today; the general part stays as the template has it.
+`.editorconfig`, [.gitattributes](./.gitattributes) and [.gitignore](./.gitignore) are the files of my templates. What differs in this project is little: `.editorconfig` has a `leet-code` section for the line length of the Python code, and `.gitattributes` keeps `tests/` and `social-preview/` out of the language bar of GitHub, next to `tools/`. The rest stays as the templates have it.
 
 ## 🔒 Branch and Tag Rules
 
@@ -470,6 +488,7 @@ Run `make release-check` before `git tag`: it says whether `pyproject.toml` is a
 | A pull request says **Commits must have verified signatures** | A commit of the branch is not signed. Set up the key ([Signed commits](#signed-commits)), then sign the commits of the branch again: `git rebase --exec 'git commit --amend --no-edit -S' origin/main` and `git push --force-with-lease`. |
 | A pull request says **This branch is out-of-date with the base branch** | `main` moved since the branch started. `git fetch origin && git rebase origin/main`, then `git push --force-with-lease`; or the **Update branch** button of the pull request. |
 | `make rulesets-check` prints lines that start with `<` or `>` | GitHub (`<`) and the file (`>`) differ. When the file is right: `make rulesets`. When the rule was changed on GitHub: write it in the file, in a pull request. |
+| `make social` answers `error: Chrome or Chromium is needed` | No browser was found. Install Chrome or Chromium, or name the binary: `CHROME=/path/to/chrome make social`. |
 | `make: command not found` | `make` is not installed. Use the commands without it from the [Command Reference](#-command-reference). |
 | The commit stops with `does not follow Conventional Commits` | The message misses the form `<emoji> <type>(<scope>): <summary>`, see [Commit Messages](#-commit-messages). Your text is kept in `.git/COMMIT_EDITMSG`: `git commit -e -F .git/COMMIT_EDITMSG` opens it again. |
 | CI fails on **Commit messages of the branch** | A commit of the branch has a message outside the convention, made with `--no-verify` or before the hook was installed. Reword it (`git commit --amend` for the last one, `git rebase -i origin/main` for an older one) and push again with `--force-with-lease`. |
