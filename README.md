@@ -98,15 +98,19 @@ leet-code/
 │   ├── stack/
 │   ├── binary_search/
 │   └── ...
-├── tools/                        # the checks of the repository (commit messages)
+├── tools/                        # the checks of the repository (commit messages, changelog)
 ├── tests/                        # the tests of the repository itself, not of the solutions
 ├── notebooks/                    # scratch notebooks for experiments
 ├── roadmap/                      # roadmap screenshots, one per topic
 ├── .github/
-│   ├── workflows/ci.yml          # the hooks, the commit messages and the tests, on every push
+│   ├── workflows/
+│   │   ├── ci.yml                # the hooks, the commit messages and the tests, on every push
+│   │   ├── release.yml           # a tag vX.Y.Z publishes a release, with its notes
+│   │   └── links.yml             # every link of the Markdown files, once a week
 │   └── dependabot.yml            # dependency updates, twice a month
 ├── .pre-commit-config.yaml       # checks that run before every commit
 ├── .markdownlint-cli2.yaml       # rules of the Markdown files
+├── .lychee.toml                  # settings of the link check
 ├── .editorconfig                 # how the editor writes each type of file
 ├── .gitattributes                # line endings, binary files, diff settings
 ├── .gitignore                    # what git leaves out of the repository
@@ -138,7 +142,7 @@ The full template and the testing guidelines are in [CONTRIBUTING.md](./CONTRIBU
 | [ty](https://docs.astral.sh/ty/) | Type checker |
 | [pytest](https://docs.pytest.org/) | Test runner, with coverage on request (collects the `unittest` classes inside each solution) |
 | [pre-commit](https://pre-commit.com/) | Runs the file checks, Ruff, ty, the tests, markdownlint, actionlint and zizmor before every commit, and checks its message |
-| [GitHub Actions](./.github/workflows/ci.yml) | Runs the hooks on every file, the check of the commit messages and the tests on every push and pull request |
+| [GitHub Actions](./.github/workflows/) | Runs the hooks on every file, the check of the commit messages and the tests on every push and pull request; publishes a release from a version tag; checks the links once a week |
 | [Dependabot](./.github/dependabot.yml) | Opens pull requests twice a month that update the actions, the packages and the hooks |
 | [make](./Makefile) | Short names for the everyday commands |
 

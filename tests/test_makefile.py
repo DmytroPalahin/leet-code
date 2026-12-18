@@ -51,7 +51,9 @@ def phony() -> set[str]:
 
 
 def test_the_targets_are_read() -> None:
-    assert {"help", "setup", "run", "lint", "commits", "check"} <= set(targets())
+    assert {"help", "setup", "run", "lint", "commits", "check", "release-check"} <= set(
+        targets()
+    )
 
 
 def test_every_target_has_a_line_of_help() -> None:
@@ -68,6 +70,7 @@ def test_no_target_is_taken_for_a_file() -> None:
 def test_the_callers_are_found() -> None:
     names: set[str] = {caller.relative_to(ROOT).as_posix() for caller in CALLERS}
     assert {"CONTRIBUTING.md", "README.md", ".github/workflows/ci.yml"} <= names
+    assert ".github/workflows/release.yml" in names
 
 
 def test_a_call_is_read_where_a_command_is_written() -> None:
@@ -106,3 +109,14 @@ def test_ci_runs_the_commands_a_contributor_runs() -> None:
     )
     called: list[str] = [call["name"] for call in CALL.finditer(string=workflow)]
     assert called == ["lint", "commits", "coverage"]
+
+
+def test_a_release_is_checked_with_the_commands_of_a_contributor() -> None:
+    """`make release-check` and `make notes` before the tag show what the workflow will do."""
+    workflow: str = (ROOT / ".github" / "workflows" / "release.yml").read_text(
+        encoding="utf-8"
+    )
+    assert [call["name"] for call in CALL.finditer(string=workflow)] == [
+        "release-check",
+        "notes",
+    ]
