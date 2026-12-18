@@ -17,9 +17,11 @@ dependencies = [
 # the editor uses these same locked versions of ruff and ty
 # (VS Code extensions: importStrategy = "fromEnvironment", the default)
 # zizmor and shellcheck read the workflows: hooks of .pre-commit-config.yaml
+# markdown-it-py reads the documents: tests/test_docs.py follows their links
 dev = [
     "ipykernel>=7.3.0",
     "jupyter>=1.1.1",
+    "markdown-it-py>=4.0",
     "pre-commit>=4.7",
     "pytest>=9.0",
     "pytest-cov>=7.0",

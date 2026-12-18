@@ -9,9 +9,19 @@ Everything else is welcome:
 - 💡 a cleaner or faster approach — open an issue to discuss it
 - 📝 typos, broken links, tooling improvements
 
-The rest of this document is the manual of the repository. It doubles as my own checklist.
+The rest of this document is the manual of the repository: how it is run, checked and protected. It doubles as my own checklist. [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) says how the repository is built, and why.
 
-**Contents:** [Quick Start](#-quick-start) · [Command Reference](#-command-reference) · [Adding a Problem](#-adding-a-problem) · [Layout and Naming](#-layout-and-naming) · [Solution Template](#-solution-template) · [Testing Guidelines](#-testing-guidelines) · [Issues and Pull Requests](#-issues-and-pull-requests) · [Automation](#-automation) · [Branch and Tag Rules](#-branch-and-tag-rules) · [Security Settings](#-security-settings) · [Dependencies](#-dependencies) · [Commit Messages](#-commit-messages) · [Changelog](#-changelog) · [Troubleshooting](#-troubleshooting)
+| To | Read |
+| --- | --- |
+| run the repository for the first time | [Quick Start](#-quick-start), then [First run, step by step](#first-run-step-by-step) |
+| find a command | [Command Reference](#-command-reference) |
+| add or change a solution | [Adding a Problem](#-adding-a-problem), [Layout and Naming](#-layout-and-naming), [Solution Template](#-solution-template), [Testing Guidelines](#-testing-guidelines) |
+| propose a change | [Issues and Pull Requests](#-issues-and-pull-requests) |
+| work on the tooling | [Automation](#-automation), [Dependencies](#-dependencies), and [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), which says how the repository is built and why |
+| write a commit | [Commit Messages](#-commit-messages) |
+| make a release | [Changelog and Releases](#-changelog-and-releases) |
+| understand a refusal of GitHub | [Branch and Tag Rules](#-branch-and-tag-rules), [Security Settings](#-security-settings) |
+| get out of an error | [Troubleshooting](#-troubleshooting) |
 
 ## 🚀 Quick Start
 
@@ -71,6 +81,57 @@ uv run pre-commit run --all-files
 There is no environment to activate: `uv run <command>` runs the command inside the project environment (`.venv/`) and first makes sure that environment matches `uv.lock`.
 
 The first run of the hooks takes a few minutes: pre-commit builds an environment for each of them, and downloads Node (for markdownlint) and Go (for actionlint) when the machine has none. The next runs reuse them.
+
+### First run, step by step
+
+For a first contact with the repository: every command, in the order to run it, with what a successful run prints. All of them run from the root of the repository; the commands without `make` are in the [Command Reference](#-command-reference).
+
+#### Once
+
+| Step | Command | What it does | What to expect |
+| :---: | --- | --- | --- |
+| 1 | `brew install uv` | installs uv, the only tool to install by hand: it brings Python and every package. For another system than a Mac, see [the page of uv](https://docs.astral.sh/uv/getting-started/installation/) | `uv --version` then prints a version |
+| 2 | `make help` | lists every command | the list; nothing is installed or changed |
+| 3 | `make setup` | creates `.venv`, with the Python of `.python-version` and the packages of `uv.lock`, then installs the Git hooks: before each commit, Git checks the files of the commit and its message | `Resolved … packages` and the packages it installs, then `pre-commit installed at .git/hooks/pre-commit`, and the same line for `commit-msg`. The first time, each hook builds its environment: a few minutes |
+| 4 | `make check` | proves that the clone works, before any change: every hook on every file, the commit messages of the branch, the tests | one `Passed` line per hook, `✓ 0 commit message(s) of origin/main..HEAD follow the convention`, then `… passed` |
+
+#### After a change of a solution (`src/leet_code/`)
+
+| Step | Command | What it does | What to expect |
+| :---: | --- | --- | --- |
+| 5 | `make run FILE=src/leet_code/<topic>/<file>.py` | runs the file: its tests start at the end of it | one dot per test, `Ran … tests`, then `OK`. A failure names the test, the case and the two values |
+| 6 | `make fix` | applies the safe fixes of Ruff and formats the code | `All checks passed!`, then `… files left unchanged`, or the number of files it reformatted. What Ruff cannot fix is listed with its file and its line |
+| 7 | `make check` | the gate before the push, as in step 4 | as in step 4, with the number of commits of the branch |
+| 8 | a branch, `git commit`, `git push`, a pull request ([the seven commands](#-issues-and-pull-requests)) | publishes the change: the hooks of step 3 check the files of the commit and its message, CI repeats step 7 on the pull request | one `Passed` or `Skipped` line per hook, then a green **CI** check on the pull request: merge it |
+
+Steps 6 and 7 in one line: `make fix && make check`.
+
+#### After a change of the tooling (`tools/`, `tests/`, a workflow, a hook)
+
+| Step | Command | What it does | What to expect |
+| :---: | --- | --- | --- |
+| 9 | `make test` | runs the tests of the solutions and of the repository | `… passed`. A failure names its test, the file and the line |
+| 10 | `make coverage` | the tests again, with the lines of `src/` and `tools/` that no test runs | `TOTAL … 100.00%`. A line without a test is listed under `Missing`: write its test |
+| 11 | `make lint` | every hook on every file, except the tests: Ruff corrects and formats the Python code, ty checks the types, the workflows and the Markdown are read | one `Passed` line per hook, and `Skipped` for pytest. A hook that corrected a file says `Failed` and shows the change: run the command again, it passes |
+| 12 | `make check` | once more before the push: steps 11 and 9, and the commit messages of the branch | as in step 4 |
+
+#### When needed
+
+| Command | What it does | What to expect |
+| --- | --- | --- |
+| `make test ARGS=src/leet_code/stack` | runs the tests of one folder or one file | `… passed`, for that folder alone |
+| `make commits` | checks the messages of the commits the branch adds to `main` (see [Commit Messages](#-commit-messages)) | `✓ 3 commit message(s) of origin/main..HEAD follow the convention`, or the message that does not, with the form expected |
+| `make changelog` | checks the form of `CHANGELOG.md` | `✓ CHANGELOG.md follows Keep a Changelog`, or one line per problem |
+| `make notes VERSION=0.1.0` | prints the notes of a release, from `CHANGELOG.md` | the section of the version |
+| `make release-check VERSION=X.Y.Z` | says whether HEAD can be tagged (see [Make a release](#make-a-release)) | `✓ HEAD can be tagged vX.Y.Z: pyproject.toml, CHANGELOG.md and main agree`, or the one thing that stops the tag |
+| `make social` | Chrome draws the two images of the [social preview](#social-preview) | `✓ social-preview/social-preview-dark.png (… kB)`, and the same line for `light` |
+| `make links` | requests every link of the Markdown files: needs [lychee](https://lychee.cli.rs/) (`brew install lychee`) and the network | a count of the links by result: what counts is that `Errors` is 0 |
+| `make update` | updates the hooks and the packages, as Dependabot does | the new versions, written in `.pre-commit-config.yaml` and `uv.lock`: run `make check`, then commit both |
+| `make clean` | deletes the caches and the coverage data: nothing Git tracks is removed | the two commands it runs |
+
+- The hooks read the files Git tracks: `git add` a new file before `make lint` or `make check`, or it is checked for the first time by CI.
+- `make github-settings`, `make rulesets` and `make rulesets-check` talk to GitHub and are for the owner of the repository: see [Branch and Tag Rules](#-branch-and-tag-rules) and [Security Settings](#-security-settings).
+- A command that fails says why in its last lines: [Troubleshooting](#-troubleshooting) gives the fix for the messages met most often.
 
 ## 🧰 Command Reference
 
@@ -238,7 +299,7 @@ git switch main && git pull                            # 7. main, with the merge
 - Without write access, fork the repository first (`gh repo fork --clone`) and stop at step 5: the maintainer merges.
 - The pull request names the issue it closes (`Closes #123`) and follows its [template](./.github/PULL_REQUEST_TEMPLATE.md): what changes, the checks, what no check covers, the documentation.
 - Run `make check` before the push.
-- A change of the repository itself adds a line to [CHANGELOG.md](./CHANGELOG.md), under `## [Unreleased]`: [Changelog](#-changelog) says how.
+- A change of the repository itself adds a line to [CHANGELOG.md](./CHANGELOG.md), under `## [Unreleased]`: [Changelog and Releases](#-changelog-and-releases) says how.
 - [CODEOWNERS](./.github/CODEOWNERS) asks the maintainer for a review of every pull request, and the [Code of Conduct](./CODE_OF_CONDUCT.md) applies to every exchange.
 
 ## 🤖 Automation
@@ -270,7 +331,7 @@ The same checks run in three places, each one a safety net for the previous.
 | `ruff-check`, `ruff-format` | Lint with the safe fixes applied, and format the Python files and the notebooks. |
 | `ty` | Checks the types. |
 | `pytest` | Runs the tests when a commit changes a file they read: a solution, a tool, a workflow, the `Makefile`, a document. |
-| `changelog` | Checks the format of `CHANGELOG.md`, see [Changelog](#-changelog). |
+| `changelog` | Checks the format of `CHANGELOG.md`, see [Changelog and Releases](#-changelog-and-releases). |
 | `commit-msg` | Checks the message of the commit, see [Commit Messages](#-commit-messages). |
 
 Ruff, ty, pytest, zizmor and shellcheck run from the project environment, so a commit, `make`, the editor and CI all use the one version pinned in `uv.lock`.
@@ -291,7 +352,7 @@ Good to know:
 
 ### The tests of the repository
 
-`tests/` holds the tests of the repository itself, not of the solutions. `make test` runs them together with the tests of the solutions.
+`tests/` holds the tests of the repository itself, not of the solutions. `make test` runs them together with the tests of the solutions. Most of them read a file no run checks: a workflow, a ruleset, the hooks, the `Makefile`, a document.
 
 | File | What it checks |
 | --- | --- |
@@ -302,6 +363,7 @@ Good to know:
 | `test_hooks.py` | the tests run before a commit that changes a file they read |
 | `test_social.py` | the two images of the social preview fit GitHub, and their page says what the documents say |
 | `test_chrome.py` | the browser that draws the images: where it is found and what it is asked; two tests draw a page and are skipped without a browser |
+| `test_docs.py`, `test_slug.py` | every relative link of a Markdown file opens a file of the repository, and every link to a heading finds it, with the anchor GitHub writes |
 | `test_rulesets.py` | the check `main` requires is a job of the workflow, which runs on every pull request; a release tag is never moved or deleted |
 | `test_workflows.py` | every action is pinned to a commit, no token writes but the one of a release, every job has a time limit, a release waits for the checks of CI |
 
@@ -411,6 +473,7 @@ gh api repos/DmytroPalahin/leet-code/actions/permissions/workflow
 - Add or remove packages with `uv add` and `uv remove`; never edit `uv.lock` by hand.
 - Commit `pyproject.toml` and `uv.lock` together. CI runs uv in locked mode and fails when they disagree.
 - Dependabot proposes updates on the 1st and the 15th of each month, one pull request per group (GitHub Actions, Python packages, hooks), a week after a release at the earliest. Its commits follow the convention below: `👷 build(deps): …`. Merge the pull request when CI is green.
+- A security update does not wait for that date: Dependabot opens its pull request as soon as an advisory names a locked package, and the alert closes when the fixed version is on `main` (see [Security Settings](#-security-settings)).
 - To update right now, without waiting for Dependabot: `make update`, then `make check`.
 
 ## 💬 Commit Messages
@@ -445,9 +508,11 @@ The messages git writes itself pass as they are: a merge, a revert, `fixup!` and
 
 Three places check the convention with the same tool, `tools/commit_msg.py`: the `commit-msg` hook when a commit is made, `make commits` for the commits a branch adds to `main`, and the Lint job of CI. The commits made before the convention are not rewritten: the check never reads them.
 
-## 📓 Changelog
+## 📓 Changelog and Releases
 
 [CHANGELOG.md](./CHANGELOG.md) records changes to the repository itself — layout, tooling, conventions. Add a line under `Unreleased` when you change one of those. Solved problems go to the tracker, not to the changelog.
+
+Write the line for someone who did not follow the work: what changed and why, in a sentence or two. The commits keep the details.
 
 The file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and its form is checked by a hook, by `make changelog` and by a test:
 
@@ -455,6 +520,16 @@ The file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and i
 - the changes of a section under `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed` or `Security`
 - a link reference for each section at the bottom of the file: `[Unreleased]` compares the last tag with `HEAD`, and a version compares its tag with the one before
 - the changes made before the first release close the file, grouped by date under `## YYYY-MM-DD`
+
+### Versions
+
+A change is in the repository as soon as it is merged, release or not. A version names a state of the repository itself (layout, tooling, conventions) and dates it. A solved problem changes no version: the [tracker](./TRACKER.md) counts them.
+
+| Number | When | Example |
+| --- | --- | --- |
+| `MAJOR` | a new layout of the solutions, or a convention that changes every file | the folders of the topics renamed |
+| `MINOR` | a new command, check, workflow or convention | the release by tag, the rules of `main` |
+| `PATCH` | a fix of the tooling or of a document | a hook that missed a file, a broken link |
 
 ### Make a release
 

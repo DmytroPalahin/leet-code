@@ -86,7 +86,7 @@ Every task has a short `make` target and a command without it.
 | Check the commit messages of the branch | `make commits` | `uv run python -m tools.commit_msg --range origin/main..HEAD` |
 | Run everything CI runs | `make check` | see [CONTRIBUTING.md](./CONTRIBUTING.md#-command-reference) |
 
-`make help` lists every target. The full command reference, with a step-by-step start for newcomers, is in [CONTRIBUTING.md](./CONTRIBUTING.md).
+`make help` lists every target. The full command reference, with a [first run, step by step](./CONTRIBUTING.md#first-run-step-by-step) and what each command prints, is in [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## 🗂️ Repository Layout
 
@@ -98,9 +98,10 @@ leet-code/
 │   ├── stack/
 │   ├── binary_search/
 │   └── ...
-├── tools/                        # the checks of the repository (commit messages, changelog) and the social preview
+├── tools/                        # the tooling: commit messages, changelog, social preview
 ├── tests/                        # the tests of the repository itself, not of the solutions
 ├── notebooks/                    # scratch notebooks for experiments
+├── docs/ARCHITECTURE.md          # how the repository is built, and why
 ├── roadmap/                      # roadmap screenshots, one per topic
 ├── social-preview/               # the image a shared link to the repository shows, and its source
 ├── .github/
@@ -153,6 +154,28 @@ The full template and the testing guidelines are in [CONTRIBUTING.md](./CONTRIBU
 | [Dependabot](./.github/dependabot.yml) | Opens pull requests twice a month that update the actions, the packages and the hooks |
 | [make](./Makefile) | Short names for the everyday commands |
 
+## 🚀 CI/CD
+
+GitHub Actions runs the same commands as a contributor: [ci.yml](./.github/workflows/ci.yml) runs every hook on every file, checks the commit messages and runs the tests, on every pull request and on `main`; [release.yml](./.github/workflows/release.yml) publishes a release for every version tag, once the same checks passed on the tagged commit; [links.yml](./.github/workflows/links.yml) requests every link of the Markdown files.
+
+```text
+push / PR to main  ->  Lint + Test  ->  CI          the one check main requires
+git tag vX.Y.Z     ->  the same checks  ->  version and notes  ->  GitHub release
+PR, every Monday   ->  links of the Markdown files (lychee)
+```
+
+| Check | Tool | Result |
+| --- | --- | :---: |
+| Every solution passes its tests; the coverage of `src/` and `tools/` is printed in the summary of the run | pytest | ❌ fails the run |
+| Lint, formatting and types of the Python code | Ruff, ty | ❌ fails the run |
+| File hooks: YAML, TOML and JSON syntax, conflict markers, large files, private keys, end of file, line endings and trailing spaces, Markdown, the form of the changelog | [pre-commit](./.pre-commit-config.yaml) | ❌ fails the run |
+| The messages of the commits of a pull request | [commit_msg.py](./tools/commit_msg.py) | ❌ fails the run |
+| The workflows themselves: schema, syntax, expressions, shell of the steps, security rules | check-jsonschema, [actionlint](https://github.com/rhysd/actionlint), [zizmor](https://docs.zizmor.sh/) | ❌ fails the run |
+| The rulesets, the workflows, the hooks, the `Makefile` and the links between the documents, read as files | pytest ([tests/](./tests)) | ❌ fails the run |
+| Every link of the Markdown files opens (weekly, and on a pull request that changes one) | [lychee](https://lychee.cli.rs/) | ❌ fails its own run |
+
+`make check` runs the same checks locally, before the push. After `make setup`, git runs the hooks itself on the files and the message of each commit. `main` only changes through a pull request whose **CI** check passed, with signed commits; a tag `v*` is never moved or deleted. [Dependabot](./.github/dependabot.yml) proposes the updates of the actions, the packages and the hooks.
+
 ## 🤝 Contributing
 
 This is a personal learning repository, but suggestions are welcome — a missed edge case, a cleaner approach, a typo. [Open an issue](https://github.com/DmytroPalahin/leet-code/issues/new/choose) with one of its forms, and see [CONTRIBUTING.md](./CONTRIBUTING.md) for the rest.
@@ -160,9 +183,14 @@ This is a personal learning repository, but suggestions are welcome — a missed
 | Document | What it holds |
 | --- | --- |
 | [CONTRIBUTING.md](./CONTRIBUTING.md) | the manual of the repository: setup, commands, conventions, rules of `main`, releases |
+| [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) | how the repository is built, and why |
 | [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md) | what is expected of everyone who takes part |
 | [SECURITY.md](./SECURITY.md) | how to report a weakness privately, and how the repository is protected |
-| [CHANGELOG.md](./CHANGELOG.md) | the changes of the repository itself |
+| [CHANGELOG.md](./CHANGELOG.md) | the changes of the repository itself: layout, tooling, conventions |
+
+## 📋 Changelog
+
+The changes of the repository itself (layout, tooling, conventions) are listed in [CHANGELOG.md](./CHANGELOG.md); the solved problems are in the [tracker](./TRACKER.md).
 
 ## 📄 License and Credits
 

@@ -4,6 +4,8 @@ from pathlib import Path
 import tomllib
 
 ROOT: Path = Path(__file__).resolve().parent.parent
+GITHUB_URL = "https://github.com"
+REPO_URL = f"{GITHUB_URL}/DmytroPalahin/leet-code"
 
 
 def project_version() -> str:
