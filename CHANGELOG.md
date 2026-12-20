@@ -9,6 +9,10 @@ Changes made before the first release are grouped by date.
 
 ## [Unreleased]
 
+### Changed
+
+- The project runs on Python 3.14 (`.python-version`): 3.12 receives security fixes only, and 3.14 receives bug fixes until October 2027. The code is still written for 3.12 and later (`requires-python`), and `uv.lock` does not change. The badge of the README, the manual, the architecture and the social preview name the Python in use; the manual says how to move to the next one, and a test fails when one of them names another version than `.python-version`.
+
 ## [0.2.0] - 2026-12-18
 
 ### Added
