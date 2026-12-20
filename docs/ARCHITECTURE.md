@@ -11,7 +11,7 @@ How the repository is built, and why it is built this way. [CONTRIBUTING.md](../
 - **One problem, one file.** The statement, the solution and its tests sit in the same file, which runs on its own: nothing has to be opened next to it to read, run or check a solution.
 - **A solution that stays right.** Every solution carries its tests, and one command runs them all. A change of a helper, of Python or of a dependency that breaks an old solution is seen at the next commit.
 - **A map of the progress.** One folder per topic of the roadmap, a file name that gives the number, the difficulty and the title, and a tracker that lists what is solved.
-- **Nothing to install by hand.** uv downloads the right Python and every tool at the versions of `uv.lock`: the same ones on every machine and in CI.
+- **Nothing to install by hand.** uv downloads Python 3.14, the version of `.python-version`, and every tool at the versions of `uv.lock`: the same ones on every machine and in CI.
 - **The same standard as a product repository.** Typed and tested tooling, pinned dependencies, a protected `main`, checks before a commit and before a merge.
 
 ### Non-goals
@@ -51,7 +51,9 @@ leet-code/
 ├── .lychee.toml                # the settings of the link check
 ├── .editorconfig, .gitattributes, .gitignore
 ├── Makefile                    # one name for each command, on a machine and in CI
-├── pyproject.toml, uv.lock, .python-version
+├── pyproject.toml              # the project, and the rules of Ruff, ty, pytest and coverage
+├── uv.lock                     # every package, at its exact version
+├── .python-version             # the Python of the environment: Python 3.14
 └── README.md, TRACKER.md, CONTRIBUTING.md, CHANGELOG.md, SECURITY.md, CODE_OF_CONDUCT.md, LICENSE
 ```
 
@@ -160,6 +162,7 @@ PR, every Monday   ->  links of the Markdown files (lychee)
 | The file name carries the number, the difficulty and the title | A folder sorts and reads without opening a file. The price is a name Python cannot import, paid once with `--import-mode=importlib`. |
 | LeetCode's `camelCase` names become `snake_case` | The solutions follow the naming of Python; the rule of Ruff stays on for my own names and is off for the ones a problem gives. |
 | Ruff, ty, pytest, zizmor and actionlint are local hooks started with `uv run` | They run at the versions of `uv.lock`, the same as in the editor and in CI, and a commit stops when the lock file is out of date. |
+| `.python-version` names the Python in use, and `requires-python` stays at 3.12 | The environment follows a Python that still receives bug fixes, the same one on every machine and in CI. The code stays written for 3.12 and later, the bound of my template: ty and Ruff check it against that version, so it uses nothing that only a newer Python has. |
 | CI calls the targets of the `Makefile` | A check written twice drifts: `make check` on a machine is what CI runs. |
 | One job, `CI`, is the only required check | The other jobs can be renamed, split or added without a change of the ruleset. |
 | The rulesets are files, compared with GitHub by `make rulesets-check` | A rule of `main` can be read, reviewed and applied again; a change made on GitHub by hand is seen. |

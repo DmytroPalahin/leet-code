@@ -28,7 +28,7 @@ The rest of this document is the manual of the repository: how it is run, checke
 You need two programs:
 
 - [git](https://git-scm.com/downloads)
-- [uv](https://docs.astral.sh/uv/getting-started/installation/) — it downloads the right Python (3.12) and every tool the project uses, so nothing else has to be installed by hand
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) — it downloads Python 3.14, the version of `.python-version`, and every tool the project uses, so nothing else has to be installed by hand
 
 `make` is optional. It is preinstalled on macOS and Linux and only gives shorter names to the commands. Every `make` target has an equivalent without it, so on Windows, or when you simply prefer it, use the second list.
 
@@ -79,6 +79,8 @@ uv run pre-commit run --all-files
 ```
 
 There is no environment to activate: `uv run <command>` runs the command inside the project environment (`.venv/`) and first makes sure that environment matches `uv.lock`.
+
+`.python-version` sets the Python of the environment, Python 3.14. The code is written for 3.12 and later (`requires-python` in `pyproject.toml`), and ty and Ruff check it against 3.12.
 
 The first run of the hooks takes a few minutes: pre-commit builds an environment for each of them, and downloads Node (for markdownlint) and Go (for actionlint) when the machine has none. The next runs reuse them.
 
@@ -363,7 +365,7 @@ Good to know:
 | `test_hooks.py` | the tests run before a commit that changes a file they read |
 | `test_social.py` | the two images of the social preview fit GitHub, and their page says what the documents say |
 | `test_chrome.py` | the browser that draws the images: where it is found and what it is asked; two tests draw a page and are skipped without a browser |
-| `test_docs.py`, `test_slug.py` | every relative link of a Markdown file opens a file of the repository, and every link to a heading finds it, with the anchor GitHub writes |
+| `test_docs.py`, `test_slug.py` | every relative link of a Markdown file opens a file of the repository, and every link to a heading finds it, with the anchor GitHub writes; the README, this manual and the architecture name the Python of `.python-version` |
 | `test_rulesets.py` | the check `main` requires is a job of the workflow, which runs on every pull request; a release tag is never moved or deleted |
 | `test_workflows.py` | every action is pinned to a commit, no token writes but the one of a release, every job has a time limit, a release waits for the checks of CI |
 
@@ -475,6 +477,7 @@ gh api repos/DmytroPalahin/leet-code/actions/permissions/workflow
 - Dependabot proposes updates on the 1st and the 15th of each month, one pull request per group (GitHub Actions, Python packages, hooks), a week after a release at the earliest. Its commits follow the convention below: `👷 build(deps): …`. Merge the pull request when CI is green.
 - A security update does not wait for that date: Dependabot opens its pull request as soon as an advisory names a locked package, and the alert closes when the fixed version is on `main` (see [Security Settings](#-security-settings)).
 - To update right now, without waiting for Dependabot: `make update`, then `make check`.
+- Dependabot proposes no new Python. One comes out each October: move to it in a pull request of its own, once the packages and the tools support it, with `uv python pin <version>`. Then write the new version in the badge of `README.md`, in this manual, in `docs/ARCHITECTURE.md` and in the page of the [social preview](#social-preview), and run `make social`: `make check` fails until the four name it. uv creates `.venv` again with the new Python at the next `uv sync` or `uv run`, and the hooks keep working. `requires-python` and Ruff's `target-version` stay at 3.12, the bound of my template: raise the two together, and only to use a feature of a newer Python.
 
 ## 💬 Commit Messages
 

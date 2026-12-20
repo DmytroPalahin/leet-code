@@ -6,6 +6,8 @@ GitHub (`.../blob/main/<path>`) must name a file that exists.
 
 The *Links* workflow requests every address with lychee, on a pull request that changes
 a Markdown file; this test needs no network and runs with every commit.
+
+The README, the manual and the architecture must name the Python of `.python-version`.
 """
 
 from __future__ import annotations
@@ -38,6 +40,12 @@ HTML_LINK: re.Pattern[str] = re.compile(
     pattern=r"(?:href|src|srcset)=\"(?P<link>[^\"]+)\""
 )
 PARSER: MarkdownIt = MarkdownIt("commonmark").enable("table")
+# a version of Python named in a sentence: "Python 3.14"
+PYTHON: re.Pattern[str] = re.compile(pattern=r"\bPython (?P<version>3\.\d+)\b")
+# the version the badge of the README draws: .../badge/python-3.14-<colour>
+BADGE: re.Pattern[str] = re.compile(
+    pattern=r"img\.shields\.io/badge/python-(?P<version>3\.\d+)-"
+)
 
 
 def tokens_of(path: Path) -> list[Token]:
@@ -98,6 +106,27 @@ def test_the_documents_are_found() -> None:
     names: set[str] = {doc.relative_to(ROOT).as_posix() for doc in DOCS}
     assert {"README.md", "TRACKER.md", "CONTRIBUTING.md", "SECURITY.md"} <= names
     assert {"docs/ARCHITECTURE.md", ".github/PULL_REQUEST_TEMPLATE.md"} <= names
+
+
+def pinned_python() -> str:
+    return (ROOT / ".python-version").read_text(encoding="utf-8").strip()
+
+
+@pytest.mark.parametrize(
+    argnames="name",
+    argvalues=["README.md", "CONTRIBUTING.md", "docs/ARCHITECTURE.md"],
+)
+def test_a_document_names_the_python_of_the_environment(name: str) -> None:
+    """A move to another Python changes `.python-version`: this says which documents follow."""
+    text: str = (ROOT / name).read_text(encoding="utf-8")
+    named: set[str] = {match["version"] for match in PYTHON.finditer(string=text)}
+    assert named == {pinned_python()}
+
+
+def test_the_badge_of_the_readme_draws_the_python_of_the_environment() -> None:
+    text: str = (ROOT / "README.md").read_text(encoding="utf-8")
+    drawn: list[str] = [match["version"] for match in BADGE.finditer(string=text)]
+    assert drawn == [pinned_python()]
 
 
 def test_an_anchor_is_the_one_github_writes(tmp_path: Path) -> None:
