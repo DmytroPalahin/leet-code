@@ -5,14 +5,17 @@ what the browser is asked, on every machine.
 """
 
 import hashlib
-from pathlib import Path
 import subprocess
+from typing import TYPE_CHECKING
 
 import pytest
 
 from tools import chrome
 from tools.chrome import capture, find_chrome
 from tools.social import png_size
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 # a square on a white page, in the colour it is given
 PAGE = """<!doctype html>

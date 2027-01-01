@@ -6,7 +6,6 @@
 
 import math
 import unittest
-from xmlrpc.client import boolean
 
 # class Solution:
 #     def min_eating_speed(self, piles: list[int], h: int) -> int:
@@ -31,7 +30,7 @@ class Solution:
         left = 1
         right = max(piles)
 
-        def speed_passed(curr_speed: int, h: int) -> boolean:
+        def speed_passed(curr_speed: int, h: int) -> bool:
             total_hours_per_k_speed = sum(
                 [math.ceil(pile / curr_speed) for pile in piles]
             )

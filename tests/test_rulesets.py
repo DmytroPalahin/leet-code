@@ -6,13 +6,15 @@ tag that can be moved names nothing.
 """
 
 import json
-from pathlib import Path
 import re
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
 from tools import ROOT
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 RULESETS: Path = ROOT / ".github" / "rulesets"
 WORKFLOW: Path = ROOT / ".github" / "workflows" / "ci.yml"

@@ -80,7 +80,7 @@ uv run pre-commit run --all-files
 
 There is no environment to activate: `uv run <command>` runs the command inside the project environment (`.venv/`) and first makes sure that environment matches `uv.lock`.
 
-`.python-version` sets the Python of the environment, Python 3.14. The code is written for 3.12 and later (`requires-python` in `pyproject.toml`), and ty and Ruff check it against 3.12.
+`.python-version` sets the Python of the environment, Python 3.14. The code is written for the same version and later (`requires-python` in `pyproject.toml`), and ty and Ruff check it against that version: uv refuses to install the project on an older Python.
 
 The first run of the hooks takes a few minutes: pre-commit builds an environment for each of them, and downloads Node (for markdownlint) and Go (for actionlint) when the machine has none. The next runs reuse them.
 
@@ -477,7 +477,7 @@ gh api repos/DmytroPalahin/leet-code/actions/permissions/workflow
 - Dependabot proposes updates on the 1st and the 15th of each month, one pull request per group (GitHub Actions, Python packages, hooks), a week after a release at the earliest. Its commits follow the convention below: `👷 build(deps): …`. Merge the pull request when CI is green.
 - A security update does not wait for that date: Dependabot opens its pull request as soon as an advisory names a locked package, and the alert closes when the fixed version is on `main` (see [Security Settings](#-security-settings)).
 - To update right now, without waiting for Dependabot: `make update`, then `make check`.
-- Dependabot proposes no new Python. One comes out each October: move to it in a pull request of its own, once the packages and the tools support it, with `uv python pin <version>`. Then write the new version in the badge of `README.md`, in this manual, in `docs/ARCHITECTURE.md` and in the page of the [social preview](#social-preview), and run `make social`: `make check` fails until the four name it. uv creates `.venv` again with the new Python at the next `uv sync` or `uv run`, and the hooks keep working. `requires-python` and Ruff's `target-version` stay at 3.12, the bound of my template: raise the two together, and only to use a feature of a newer Python.
+- Dependabot proposes no new Python. One comes out each October: move to it in a pull request of its own, once the packages and the tools support it, with `uv python pin <version>`. Then write the new version in the badge of `README.md`, in this manual, in `docs/ARCHITECTURE.md` and in the page of the [social preview](#social-preview), and run `make social`: `make check` fails until the four name it. uv creates `.venv` again with the new Python at the next `uv sync` or `uv run`, and the hooks keep working. `requires-python` and Ruff's `target-version` are a lower bound and do not have to follow: raise the two together, run `uv lock`, and correct what Ruff then reports.
 
 ## 💬 Commit Messages
 
