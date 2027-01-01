@@ -9,9 +9,11 @@ Changes made before the first release are grouped by date.
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-01
+
 ### Changed
 
-- The project runs on Python 3.14 (`.python-version`): 3.12 receives security fixes only, and 3.14 receives bug fixes until October 2027. It is also the lowest version the project accepts (`requires-python`, and Ruff's `target-version`; both were 3.12): uv refuses to install it on an older Python. The packages of `uv.lock` keep their versions. The badge of the README, the manual, the architecture and the social preview name the Python in use; the manual says how to move to the next one, and a test fails when one of them names another version than `.python-version`.
+- The project runs on Python 3.14 (`.python-version`): 3.12 receives security fixes only, and 3.14 receives bug fixes until October 2027. It is also the lowest version the project accepts (`requires-python`, and Ruff's `target-version`; both were 3.12): uv refuses to install it on an older Python. The move changes no package version in `uv.lock`. The badge of the README, the manual, the architecture and the social preview name the Python in use; the manual says how to move to the next one, and a test fails when one of them names another version than `.python-version`.
 
 ## [0.2.0] - 2026-12-18
 
@@ -109,6 +111,7 @@ Changes made before the first release are grouped by date.
 - Initial repository with the solutions written so far, the roadmap screenshots and the tracker.
 - conda environment and `setup.py`.
 
-[Unreleased]: https://github.com/DmytroPalahin/leet-code/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/DmytroPalahin/leet-code/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/DmytroPalahin/leet-code/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/DmytroPalahin/leet-code/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/DmytroPalahin/leet-code/releases/tag/v0.1.0
