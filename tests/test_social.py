@@ -8,9 +8,9 @@ template, its three colours are those of the badges, and its drawing is a real s
 
 import html
 from itertools import pairwise
-from pathlib import Path
 import re
 import struct
+from typing import TYPE_CHECKING
 
 import pytest
 
@@ -29,6 +29,9 @@ from tools.social import (
     png_size,
     problems,
 )
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 README: Path = ROOT / "README.md"
 CONTRIBUTING: Path = ROOT / "CONTRIBUTING.md"

@@ -7,15 +7,18 @@ released, on `main`.
 """
 
 import os
-from pathlib import Path
 import shlex
 import shutil
 import subprocess
 import sys
+from typing import TYPE_CHECKING
 
 import pytest
 
 from tools import ROOT
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 GIT: str | None = shutil.which(cmd="git")
 MAKE: str | None = shutil.which(cmd="make")

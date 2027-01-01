@@ -4,12 +4,15 @@ A document or a workflow that says `make <target>` must name a target that exist
 renamed target breaks no command unnoticed.
 """
 
-from pathlib import Path
 import re
+from typing import TYPE_CHECKING
 
 import pytest
 
 from tools import ROOT
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 MAKEFILE: Path = ROOT / "Makefile"
 # a target with its line of help: `name: prerequisites ## help`

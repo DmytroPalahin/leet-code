@@ -1,12 +1,14 @@
 """CHANGELOG.md gives the notes of a release: its form is checked like code."""
 
-from pathlib import Path
-from typing import LiteralString
+from typing import TYPE_CHECKING, LiteralString
 
 import pytest
 
 from tools import changelog, project_version
 from tools.changelog import CHANGELOG, main, notes, problems, sections
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 SAMPLE = """# Changelog
 

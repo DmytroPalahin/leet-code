@@ -12,13 +12,16 @@ never moved: what would stop it, a check that does not run first or a run that G
 cancels, and what would let it publish too much, is read here before the tag.
 """
 
-from pathlib import Path
 import re
 import sys
+from typing import TYPE_CHECKING
 
 import pytest
 
 from tools import ROOT
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 FOLDER: Path = ROOT / ".github" / "workflows"
 WORKFLOWS: list[Path] = sorted(FOLDER.glob(pattern="*.yml"))

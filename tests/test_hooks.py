@@ -4,12 +4,15 @@ A hook starts on the files of its pattern: a file that a test reads and the patt
 misses is committed without its test. A hook can also pass because it reads nothing.
 """
 
-from pathlib import Path
 import re
+from typing import TYPE_CHECKING
 
 import pytest
 
 from tools import ROOT
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 HOOKS: Path = ROOT / ".pre-commit-config.yaml"
 # the `files` pattern of the pytest hook

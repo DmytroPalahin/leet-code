@@ -1,15 +1,18 @@
 """The convention of the commit messages, as the hook and CI check it."""
 
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
+from typing import TYPE_CHECKING
 
 import pytest
 
 from tools import commit_msg
 from tools.commit_msg import MAX_HEADER, check_range, main, validate
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 @pytest.mark.parametrize(
